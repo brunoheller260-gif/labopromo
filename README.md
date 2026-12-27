@@ -4,7 +4,8 @@ Plateforme collaborative gratuite pour les etudiants en informatique (L1/L2) : p
 
 - Site en ligne : https://brunoheller260-gif.github.io/labopromo/
 - Application 100 % cote navigateur : les comptes et les contenus restent dans le navigateur de l'appareil de l'utilisateur.
-- Editeur : particulier non professionnel etabli en France (mentions legales anonymes conformes a la LCEN, identite et coordonnees transmises a l'hebergeur).
+- Editeur : particulier non professionnel etabli en France (mentions legales anonymes conformes a la LCEN, identite et coordonnees transmises aux hebergeurs).
+- Hebergement : GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, Etats-Unis ; bureau UE : GitHub B.V., Prins Bernhardplein 200, 1097JB Amsterdam, Pays-Bas ; privacy@github.com). Adresse de secours : Freebuff (Freebuff, Inc. / Cloudflare).
 
 ## Comment le site est publie
 
