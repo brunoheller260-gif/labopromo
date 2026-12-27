@@ -1,0 +1,49 @@
+name: Publier LaboPromo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Telecharger le site publie et adapter l'adresse
+        env:
+          SOURCE: https://labopromo-rlzo8t.freebuff.site
+          SITE_URL: https://brunoheller260-gif.github.io/labopromo/
+        run: |
+          set -euo pipefail
+          mkdir -p site/icons
+          for f in index.html sw.js manifest.webmanifest llms.txt robots.txt sitemap.xml; do
+            curl -fsSL --retry 4 --retry-delay 3 "$SOURCE/$f" -o "site/$f"
+          done
+          for f in icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
+            curl -fsSL --retry 4 --retry-delay 3 "$SOURCE/icons/$f" -o "site/icons/$f"
+          done
+          curl -fsSL --retry 4 --retry-delay 3 "$SOURCE/labopromo-video-explicative.mp4" -o site/labopromo-video-explicative.mp4
+          for f in index.html llms.txt robots.txt sitemap.xml; do
+            sed -i "s|https://labopromo.freebuff.page/|$SITE_URL|g" "site/$f"
+          done
+          test -s site/index.html
+          grep -q "rel=\"canonical\" href=\"$SITE_URL\"" site/index.html
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
