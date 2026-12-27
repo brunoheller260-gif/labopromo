@@ -4,7 +4,7 @@ Plateforme collaborative gratuite pour les etudiants en informatique (L1/L2) : p
 
 - Site en ligne : https://brunoheller260-gif.github.io/labopromo/
 - Application 100 % cote navigateur : les comptes et les contenus restent dans le navigateur de l'appareil de l'utilisateur.
-- Contact : brunoheller260@gmail.com
+- Editeur : particulier non professionnel etabli en France (mentions legales anonymes conformes a la LCEN, identite et coordonnees transmises a l'hebergeur).
 
 ## Comment le site est publie
 
