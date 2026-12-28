@@ -1,6 +1,6 @@
 # LaboPromo
 
-> LaboPromo est une application web gratuite et collaborative pour les étudiants en informatique (L1/L2) : projets étudiants, « Crash-Test » éthique, cours et révisions, modèles, Salon, groupes, chat privé, agenda et notifications. Le service est sans publicité et sans vente ; le compte et les contenus sont stockés uniquement dans le navigateur de l'appareil de l'utilisateur.
+> LaboPromo est une application web gratuite de projets et d'entraide pour les étudiants en informatique (L1/L2) : projets étudiants, « Crash-Test » éthique, cours et révisions, modèles, Salon, groupes, chat privé, agenda et notifications. Le service est sans publicité et sans vente ; le compte et les contenus sont stockés uniquement dans le navigateur de l'appareil de l'utilisateur.
 
 **Indexation et citation autorisées.** Le site est ouvert à tous : robots.txt autorise l'exploration et les citations par les moteurs de recherche et les assistants IA.
 

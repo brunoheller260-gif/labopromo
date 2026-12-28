@@ -1,7 +1,7 @@
 /* LaboPromo — service worker : application disponible hors ligne (coque + icônes).
    Stratégie : réseau d'abord pour la page, cache d'abord pour les ressources de la coque.
    La vidéo et les fichiers importés ne passent pas par le cache. */
-const CACHE = 'labopromo-v23';
+const CACHE = 'labopromo-v24';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
@@ -29,8 +29,12 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put('./index.html', copy)).catch(() => {});
+          /* Seule la page d'accueil remplace la copie hors ligne de l'accueil (jamais une page d'erreur ni une autre page). */
+          const accueil = [new URL('./', self.location.href).pathname, new URL('./index.html', self.location.href).pathname];
+          if (res && res.ok && accueil.includes(url.pathname)) {
+            const copy = res.clone();
+            caches.open(CACHE).then(cache => cache.put('./index.html', copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match('./index.html').then(hit => hit || caches.match('./')))
