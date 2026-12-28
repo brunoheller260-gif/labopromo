@@ -28,6 +28,7 @@
 ## Pages
 
 - [Application LaboPromo](https://labopromo.freebuff.page/) : point d'entrée unique. Les rubriques (Projets, Test, Idées, Cours, Salon, Chat, Modèles, Agenda, Profil) sont des vues internes de l'application.
+- [Démo complète de LaboPromo](https://brunoheller260-gif.github.io/labopromo/demo/) : parcours guidé en 16 étapes avec captures réelles, compte de test (lea.martin@exemple.fr / demo2026), projet d'exemple MoyenneFacile à tester en ligne et sauvegarde de démo à restaurer.
 - Mentions légales, politique de confidentialité, politique de cookies et CGU : accessibles depuis le pied de page de l'application et depuis l'écran de connexion (boutons « Mentions légales », « Confidentialité », « Cookies », « CGU »).
 - [robots.txt](https://labopromo.freebuff.page/robots.txt) et [sitemap.xml](https://labopromo.freebuff.page/sitemap.xml).
 
