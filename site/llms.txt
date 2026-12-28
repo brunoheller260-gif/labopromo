@@ -11,12 +11,12 @@
 
 ## Fonctionnalités
 
-- Projets : publication, filtres par domaine, favoris, commentaires et retours.
+- Projets : publication, filtres par domaine (le domaine est facultatif), favoris, commentaires et retours.
 - Crash-Test éthique : retours argumentés sur les projets ouverts aux tests.
-- Cours et révisions : cours, flashcards, quiz, cartes mentales.
-- Modèles : bibliothèque de modèles de sites, design, documents et ingénierie, réutilisables à des fins pédagogiques.
+- Cours et révisions : carnet de cours (import d’un texte ou d’un fichier, puis résumé, parties, flashcards, quiz et carte mentale générés sur l’appareil), cours, flashcards, quiz, cartes mentales.
+- Modèles : bibliothèque de 8 familles (emploi, communication, réseaux sociaux, études, organisation, événements, identité, web) et 67 types de modèles réutilisables à des fins pédagogiques, avec code HTML/CSS/JS complet.
+- Agenda : emploi du temps hebdomadaire et liste de tâches avec échéances, export et import au format .ics.
 - Salon, groupes et chat privé, avec réactions et modification de ses propres messages.
-- Agenda : emploi du temps hebdomadaire et liste de tâches avec échéances.
 - Notifications : nouveautés de la communauté et rappels (cours, tâches, inactivité).
 
 ## Accès
