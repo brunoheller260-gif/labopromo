@@ -1,0 +1,38 @@
+# LaboPromo
+
+> LaboPromo est une application web gratuite et collaborative pour les étudiants en informatique (L1/L2) : projets étudiants, « Crash-Test » éthique, cours et révisions, modèles, Salon, groupes, chat privé, agenda et notifications. Le service est sans publicité et sans vente ; le compte et les contenus sont stockés uniquement dans le navigateur de l'appareil de l'utilisateur.
+
+**Indexation et citation autorisées.** Le site est ouvert à tous : robots.txt autorise l'exploration et les citations par les moteurs de recherche et les assistants IA.
+
+## Éditeur et hébergement
+
+- Édité à titre personnel et non professionnel par un particulier établi en France (mentions légales anonymes conformes à la LCEN, coordonnées transmises à l'hébergeur).
+- Hébergé par GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis ; bureau dans l'Union européenne : GitHub B.V., Prins Bernhardplein 200, 1097JB Amsterdam, Pays-Bas ; privacy@github.com). Adresse de secours : Freebuff (Freebuff, Inc., 425 Divisadero St Ste 300, San Francisco, CA 94117-2242, États-Unis, +1 845-553-0766, support@freebuff.com ; infrastructure Cloudflare).
+
+## Fonctionnalités
+
+- Projets : publication, filtres par domaine, favoris, commentaires et retours.
+- Crash-Test éthique : retours argumentés sur les projets ouverts aux tests.
+- Cours et révisions : cours, flashcards, quiz, cartes mentales.
+- Modèles : bibliothèque de modèles de sites, design, documents et ingénierie, réutilisables à des fins pédagogiques.
+- Salon, groupes et chat privé, avec réactions et modification de ses propres messages.
+- Agenda : emploi du temps hebdomadaire et liste de tâches avec échéances.
+- Notifications : nouveautés de la communauté et rappels (cours, tâches, inactivité).
+
+## Accès
+
+- Le site est ouvert à tous, sans invitation, sans compte obligatoire et sans condition d'achat : à l'ouverture, un écran propose de se connecter, de créer un compte local ou d'explorer sans compte avec le compte découverte (démonstration).
+- Un compte local est facultatif (nom, adresse e-mail, mot de passe haché PBKDF2-SHA256, niveau, compétences) pour avoir son propre espace.
+- Une vidéo explicative intégrée (`labopromo-video-explicative.mp4`) et un mode d'emploi illustré en 8 étapes guident la prise en main.
+
+## Pages
+
+- [Application LaboPromo](https://labopromo.freebuff.page/) : point d'entrée unique. Les rubriques (Projets, Test, Idées, Cours, Salon, Chat, Modèles, Agenda, Profil) sont des vues internes de l'application.
+- Mentions légales, politique de confidentialité, politique de cookies et CGU : accessibles depuis le pied de page de l'application et depuis l'écran de connexion (boutons « Mentions légales », « Confidentialité », « Cookies », « CGU »).
+- [robots.txt](https://labopromo.freebuff.page/robots.txt) et [sitemap.xml](https://labopromo.freebuff.page/sitemap.xml).
+
+## Données et droits
+
+- Aucun traceur tiers, aucun cookie HTTP, aucun bandeau de consentement (aucun traceur non nécessaire).
+- Droits RGPD exerçables dans l'application (Profil → Données : export, suppression du compte).
+- Dernière mise à jour des textes légaux : 27 décembre 2026.

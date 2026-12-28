@@ -1,0 +1,24 @@
+# LaboPromo — robots.txt
+# Site public : indexation autorisée, y compris pour les moteurs et assistants IA.
+User-agent: *
+Allow: /
+
+# Robots des moteurs et assistants IA : indexation et citation autorisées.
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://labopromo.freebuff.page/sitemap.xml
