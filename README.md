@@ -9,7 +9,7 @@ Plateforme gratuite de projets et d'entraide pour les étudiants en informatique
 
 ## Comment le site est publié
 
-Le site est une page statique unique (`index.html`), accompagnée de `sw.js` (mode hors ligne), du manifeste, des icônes, de `llms.txt`, `robots.txt`, `sitemap.xml` et de la vidéo. Tous ces fichiers sont dans le dossier `site/` de ce dépôt.
+Le site est une page statique unique (`index.html`), accompagnée de `sw.js` (mode hors ligne), du manifeste, des icônes, de `llms.txt`, `robots.txt`, `sitemap.xml`, d'une capture de l'accueil (`apercu-accueil.webp`) et de la vidéo. Tous ces fichiers sont dans le dossier `site/` de ce dépôt.
 
 Le workflow `.github/workflows/pages.yml` publie le dossier `site/` tel quel avec GitHub Pages, à chaque modification dans `site/` sur `main` ou à la demande (onglet Actions → « Publier LaboPromo » → Run workflow). Il remplace seulement l'adresse de référence `https://labopromo.freebuff.page/` par `https://brunoheller260-gif.github.io/labopromo/` dans `index.html`, `llms.txt`, `robots.txt` et `sitemap.xml` au moment de la publication. Rien n'est téléchargé depuis un autre site.
 

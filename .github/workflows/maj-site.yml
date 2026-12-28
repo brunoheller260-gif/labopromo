@@ -1,0 +1,40 @@
+name: Reprendre la version publiee
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/maj-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recuperer les fichiers publies
+        run: |
+          set -euo pipefail
+          BASE="https://labopromo-rlzo8t.freebuff.site"
+          curl -fsSL "$BASE/" -o site/index.html
+          curl -fsSL "$BASE/sw.js" -o site/sw.js
+          curl -fsSL "$BASE/apercu-accueil.webp" -o site/apercu-accueil.webp
+          node --check site/sw.js
+          grep -q 'apercu-accueil.webp' site/index.html
+          test -s site/apercu-accueil.webp
+          ls -l site/index.html site/sw.js site/apercu-accueil.webp
+      - name: Enregistrer dans site/
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/index.html site/sw.js site/apercu-accueil.webp
+          if git diff --cached --quiet; then
+            echo "Aucun changement"
+          else
+            git commit -m "Accueil : capture d'exemple sur l'ecran de connexion"
+            git push
+          fi
