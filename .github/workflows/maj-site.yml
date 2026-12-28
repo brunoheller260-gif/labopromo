@@ -1,0 +1,32 @@
+name: Mise a jour temporaire du site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recuperer les fichiers publies sur Freebuff
+        run: |
+          set -euo pipefail
+          base="https://labopromo-rlzo8t.freebuff.site"
+          mkdir -p site/demo/img
+          curl -fsSL --retry 3 "$base/index.html" -o site/index.html
+          curl -fsSL --retry 3 "$base/sw.js" -o site/sw.js
+          curl -fsSL --retry 3 "$base/demo/index.html" -o site/demo/index.html
+          curl -fsSL --retry 3 "$base/demo/exemple-moyennefacile.html" -o site/demo/exemple-moyennefacile.html
+          curl -fsSL --retry 3 "$base/demo/demo-labopromo-sauvegarde.json" -o site/demo/demo-labopromo-sauvegarde.json
+          for f in 01-connexion 02-accueil-mobile 03-projet-publie 04-crash-test 05-projets 06-labotest 07-idees 08-cours 09-flashcards 10-flashcards-resultat 11-quiz 12-quiz-resultat 13-carte-mentale 14-salon 15-groupes 16-chat 17-modeles 18-agenda 19-taches 20-notifications 21-profil 22-donnees 23-securite 24-mode-emploi 25-mentions-legales 26-exemple-moyennefacile; do
+            curl -fsSL --retry 3 "$base/demo/img/$f.webp" -o "site/demo/img/$f.webp"
+          done
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site
+          if git diff --cached --quiet; then echo "Rien a changer"; else git commit -m "site: correctifs restauration de sauvegarde (v26) + page demo"; git push; fi
