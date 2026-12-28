@@ -1,0 +1,455 @@
+{
+ "app": "LaboPromo",
+ "type": "backup",
+ "version": 2,
+ "exportedAt": "2026-12-28T02:29:51.785Z",
+ "data": {
+  "accounts": [
+   {
+    "id": "u_my6n0c55rf9sa",
+    "name": "Léa Martin",
+    "email": "lea.martin@exemple.fr",
+    "passHash": "pbkdf2$120000$ix7Fo0VQPw+FQy9aeH+bvg==$ND9GhgBLrix1xE6OzuJ6RYw41PytfiY6I0+7xBlCBis=",
+    "level": "L2",
+    "skills": [
+     "HTML",
+     "CSS",
+     "JavaScript",
+     "Python"
+    ],
+    "bio": "Étudiante en L2 informatique. J'aime le développement web et les outils simples qui font gagner du temps à la promo. Je cherche des retours sur MoyenneFacile et je suis partante pour tester vos projets en échange.",
+    "links": {
+     "portfolio": "",
+     "github": "",
+     "linkedin": ""
+    },
+    "createdAt": 1798423653513
+   }
+  ],
+  "projects": [
+   {
+    "id": "p_my6n3ajq5k27j",
+    "title": "MoyenneFacile — calcule ta moyenne L1/L2",
+    "description": "MoyenneFacile calcule ta moyenne pondérée à partir de tes notes et de tes coefficients, puis affiche le résultat sur 20 et la mention correspondante.\n\nLe problème : en fin de semestre, on refait le calcul sur une feuille ou un tableur à chaque nouvelle note. La solution : une page unique, sans installation, qui enregistre les matières dans le navigateur.\n\nCe que j'attends comme retours : la justesse du calcul (notes éliminatoires, rattrapages) et l'accessibilité (clavier, lecteurs d'écran). Le code est ouvert : forke-le pour ajouter les ECTS par UE.",
+    "domain": "web",
+    "mode": "vitrine",
+    "openCrash": true,
+    "tags": [
+     "JavaScript",
+     "HTML",
+     "Calcul",
+     "Étudiants"
+    ],
+    "links": {
+     "github": "",
+     "demo": "https://brunoheller260-gif.github.io/labopromo/demo/exemple-moyennefacile.html",
+     "mockup": ""
+    },
+    "progress": 70,
+    "code": "(function () {\n  'use strict';\n  var KEY = 'moyennefacile-v1';\n  var rowsEl = document.getElementById('rows');\n  var avgEl = document.getElementById('avg');\n  var mentionEl = document.getElementById('mention');\n  var msgEl = document.getElementById('msg');\n  var state = load();\n\n  function load() {\n    try { var s = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(s) ? s : []; }\n    catch (e) { return []; }\n  }\n  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }\n\n  function mention(m) {\n    if (m === null) return '';\n    if (m >= 16) return 'Mention Très bien';\n    if (m >= 14) return 'Mention Bien';\n    if (m >= 12) return 'Mention Assez bien';\n    if (m >= 10) return 'Validé';\n    return 'Moyenne insuffisante : rattrapage conseillé';\n  }\n\n  function compute() {\n    var total = 0, coefs = 0;\n    for (var i = 0; i < state.length; i++) {\n      var r = state[i];\n      if (r.name.trim() === '') continue;\n      var c = Number(r.coef), n = Number(r.note);\n      if (isFinite(c) && c > 0 && isFinite(n) && n >= 0 && n <= 20) { total += c * n; coefs += c; }\n    }\n    return coefs > 0 ? total / coefs : null;\n  }\n\n  function render() {\n    rowsEl.innerHTML = '';\n    state.forEach(function (r, i) {\n      var tr = document.createElement('tr');\n      tr.innerHTML =\n        '<td><input type=\"text\" maxlength=\"60\" placeholder=\"Ex. Algorithmique\" aria-label=\"Matière ' + (i + 1) + '\"></td>' +\n        '<td><input type=\"number\" min=\"1\" max=\"20\" step=\"0.5\" aria-label=\"Coefficient ' + (i + 1) + '\"></td>' +\n        '<td><input type=\"number\" min=\"0\" max=\"20\" step=\"0.25\" aria-label=\"Note sur 20, matière ' + (i + 1) + '\"></td>' +\n        '<td><button type=\"button\" class=\"link\" aria-label=\"Supprimer la matière ' + (i + 1) + '\">✕</button></td>';\n      var inputs = tr.querySelectorAll('input');\n      inputs[0].value = r.name; inputs[1].value = r.coef; inputs[2].value = r.note;\n      inputs[0].addEventListener('input', function () { r.name = this.value; save(); update(); });\n      inputs[1].addEventListener('input', function () { r.coef = this.value; save(); update(); });\n      inputs[2].addEventListener('input', function () { r.note = this.value; save(); update(); });\n      tr.querySelector('button').addEventListener('click', function () {\n        state.splice(i, 1); save(); render(); update();\n      });\n      rowsEl.appendChild(tr);\n    });\n    if (!state.length) {\n      rowsEl.innerHTML = '<tr><td colspan=\"4\" class=\"hint\">Aucune matière pour le moment. Clique sur « Ajouter une matière ».</td></tr>';\n    }\n  }\n\n  function update() {\n    var bad = state.some(function (r) {\n      if (r.name.trim() === '' && String(r.note).trim() === '' && String(r.coef).trim() === '') return false;\n      var c = Number(r.coef), n = Number(r.note);\n      return !(c > 0 && c <= 20 && isFinite(n) && n >= 0 && n <= 20);\n    });\n    msgEl.textContent = bad ? 'Vérifie les coefficients (1 à 20) et les notes (0 à 20).' : '';\n    var m = compute();\n    avgEl.textContent = m === null ? '— / 20' : m.toFixed(2).replace('.', ',') + ' / 20';\n    mentionEl.textContent = mention(m);\n  }\n\n  document.getElementById('add').addEventListener('click', function () {\n    state.push({ name: '', coef: '', note: '' }); save(); render(); update();\n    var first = rowsEl.querySelector('tr:last-child input');\n    if (first) first.focus();\n  });\n  document.getElementById('reset').addEventListener('click', function () {\n    if (!state.length) return;\n    state = []; save(); render(); update();\n  });\n\n  if (!state.length) state = [\n    { name: 'Algorithmique en C', coef: '4', note: '14' },\n    { name: 'Bases de données', coef: '3', note: '12.5' },\n    { name: 'Anglais', coef: '2', note: '16' }\n  ];\n  render(); update();\n})();",
+    "codeLocked": false,
+    "photos": [],
+    "updatedAt": 1798423791398,
+    "ownerId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "likes": 2,
+    "likedBy": [
+     "u_my6n0c55rf9sa",
+     "u_demo"
+    ],
+    "forks": 1,
+    "collaborators": [],
+    "files": [],
+    "createdAt": 1798423791398
+   }
+  ],
+  "feedback": [
+   {
+    "id": "f_my6n47tzqy2n3",
+    "projectId": "p_my6n3ajq5k27j",
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "createdAt": 1798423834535,
+    "type": "comment",
+    "text": "Super initiative ! J'ai testé MoyenneFacile avec mes notes du semestre 1 : le calcul est juste et l'interface est claire. Est-ce que tu prévois d'ajouter les ECTS par UE ?"
+   },
+   {
+    "id": "f_my6n4ay61yqpy",
+    "projectId": "p_my6n3ajq5k27j",
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "createdAt": 1798423838574,
+    "type": "improve",
+    "text": "Ajoute une fonction « valider() » qui bloque le calcul si une note est vide, plutôt que de l'ignorer silencieusement. Ça évite une moyenne fausse sans avertissement.",
+    "code": "function valider() {\n  return state.every(function (r) {\n    return r.name.trim() !== '' && r.coef !== '' && r.note !== '';\n  });\n}\n// avant compute() : if (!valider()) { msgEl.textContent = 'Complète toutes les lignes.'; return null; }"
+   },
+   {
+    "id": "f_my6n4ee7p3mp4",
+    "projectId": "p_my6n3ajq5k27j",
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "createdAt": 1798423843039,
+    "type": "vuln",
+    "severity": "Moyen",
+    "text": "Les noms de matières sont réinjectés dans la page sans échappement lors d'un futur affichage en liste (innerHTML) : un nom contenant <img onerror=...> pourrait exécuter du code. Aujourd'hui le risque est faible car la valeur passe par .value, mais une évolution en innerHTML rendrait la faille exploitable.",
+    "fix": "Construire les lignes avec document.createElement et textContent (jamais innerHTML avec des données saisies), ou échapper les caractères < > & \" ' avant insertion."
+   }
+  ],
+  "salon": [
+   {
+    "id": "m_my6nc7g0cr1u8",
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "text": "Bonjour la promo ! Je viens de publier mon premier projet, MoyenneFacile : il calcule ta moyenne pondérée à partir de tes notes et de tes coefficients. Il est ouvert au Crash-Test : vos retours (et vos failles avec correction !) sont les bienvenus. 👋 Le code complet est dans la fiche du projet.",
+    "createdAt": 1798424207280,
+    "reactions": {
+     "❤️": [
+      "u_my6n0c55rf9sa"
+     ]
+    },
+    "editedAt": 1798424238297,
+    "comments": [
+     {
+      "id": "c_my6nq1kjuozx4",
+      "authorId": "u_demo",
+      "authorName": "Mr Brad",
+      "text": "J'ai testé MoyenneFacile : très bon premier projet, le calcul est juste et l'interface est claire. Je t'ai laissé deux idées dans le chat privé : les ECTS par UE et une impression du relevé. Continue !",
+      "createdAt": 1798424852851
+     }
+    ]
+   }
+  ],
+  "pmsgs": {},
+  "chats": [
+   {
+    "id": "c_my6nfxmwy51o1",
+    "participants": [
+     "u_my6n0c55rf9sa",
+     "u_demo"
+    ],
+    "messages": [
+     {
+      "id": "m_my6ngagcqkbwr",
+      "authorId": "u_my6n0c55rf9sa",
+      "authorName": "Léa Martin",
+      "text": "Bonjour Mr Brad, je viens de publier mon premier projet, MoyenneFacile (calcul de moyenne pondérée). Vous pouvez le tester depuis la fiche dans l'onglet Projets et me dire ce que vous en pensez ?",
+      "createdAt": 1798424397804
+     },
+     {
+      "id": "m_my6npl162kl9d",
+      "authorId": "u_demo",
+      "authorName": "Mr Brad",
+      "text": "Bonjour Léa, merci pour ton message ! Je viens de tester MoyenneFacile : l'interface est claire et le calcul est juste (avec les 3 matières d'exemple : 13,94 / 20). Deux idées : ajouter les ECTS par UE, et un bouton pour imprimer le relevé. Continue comme ça !",
+      "createdAt": 1798424831418
+     }
+    ],
+    "createdAt": 1798424381192,
+    "updatedAt": 1798424831418,
+    "lastRead": {
+     "u_my6n0c55rf9sa": 1798424920521,
+     "u_demo": 1798424831418
+    }
+   }
+  ],
+  "ideas": [
+   {
+    "id": "i_my6n5vwqct901",
+    "title": "Générateur d'emploi du temps sans trous",
+    "desc": "Un outil qui récupère les créneaux de la promo et propose un emploi du temps hebdomadaire en minimisant les trous et les jours passés sur le campus. Pour qui : les L1/L2 qui jonglent entre cours, TD et travail à côté. Intérêt : un vrai exercice d'algorithmique (tri, contraintes) et d'interface simple.",
+    "domain": "algo",
+    "difficulty": "Moyen",
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "createdAt": 1798423912394
+   }
+  ],
+  "ctemplates": [
+   {
+    "id": "c_my6nhesxc3841",
+    "title": "Portfolio Sunset · Contrasté — variante",
+    "desc": "Variante inédite générée à partir de « Portfolio Minimal · Clair ». Créer le portfolio d’un étudiant avec 3 projets, un parcours et un formulaire de contact.",
+    "typeId": "portfolio",
+    "themeId": "sunset",
+    "variantId": "contraste",
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "createdAt": 1798424450097
+   }
+  ],
+  "favs": [
+   "g-1-1-1"
+  ],
+  "meta": {
+   "guideSeen": true,
+   "quizBest": {
+    "qz_my6n9kkplfy9q": 4
+   },
+   "profileUpdatedAt": 1798424629077
+  },
+  "courses": [
+   {
+    "id": "crs_my6n7axe0y1qp",
+    "title": "JavaScript — fonctions, tableaux et boucles",
+    "subject": "web",
+    "level": "L2",
+    "summary": "Résumé de révision pour les L1/L2 : fonctions, tableaux et boucles en JavaScript, avec des exemples courts et les pièges classiques à éviter avant les partiels.",
+    "sections": [
+     {
+      "t": "Fonctions : déclaration et fléchées",
+      "content": "Une fonction regroupe des instructions réutilisables. Déclaration : function moyenne(a, b) { return (a + b) / 2; }. Fléchée : const moyenne = (a, b) => (a + b) / 2;.\n\nUne fonction fléchée n'a pas son propre « this » : évite-la comme méthode d'objet. Piège classique : oublier le return (la fonction renvoie alors undefined)."
+     },
+     {
+      "t": "Tableaux : map, filter, reduce",
+      "content": "Un tableau se parcourt avec des méthodes qui renvoient un nouveau tableau :\n[1, 2, 3].map(x => x * 2) donne [2, 4, 6].\n[1, 2, 3, 4].filter(x => x % 2 === 0) donne [2, 4].\n[1, 2, 3].reduce((s, x) => s + x, 0) donne 6.\n\nCes méthodes ne modifient pas le tableau d'origine."
+     },
+     {
+      "t": "Boucles : for, for...of, while",
+      "content": "La boucle for sert quand on connaît le nombre de tours : for (let i = 0; i < notes.length; i++).\nfor...of parcourt directement les valeurs : for (const note of notes).\nwhile répète tant que la condition est vraie : while (pile.length > 0).\n\nPiège : avec for...in sur un tableau, la variable est l'indice sous forme de texte, pas la valeur."
+     },
+     {
+      "t": "Erreurs courantes et méthode de debug",
+      "content": "Toujours lire le message d'erreur : il donne le fichier et la ligne.\nUtilise console.log pour afficher une valeur avant de l'utiliser. Vérifie le type avec typeof.\n\nEn cas de doute, isole le problème dans une fonction courte et teste-la seule."
+     }
+    ],
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "createdAt": 1798423978514,
+    "updatedAt": 1798423978514
+   }
+  ],
+  "decks": [
+   {
+    "id": "dec_my6n7xxat862s",
+    "title": "JavaScript — les bases en 5 cartes",
+    "subject": "web",
+    "courseId": "crs_my6n7axe0y1qp",
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "createdAt": 1798424008318
+   }
+  ],
+  "cards": [
+   {
+    "id": "card_my6n7xxayhygg",
+    "deckId": "dec_my6n7xxat862s",
+    "front": "Qu'est-ce qu'une fonction en JavaScript ?",
+    "back": "Un bloc de code nommé et réutilisable, qui prend des paramètres et peut renvoyer une valeur avec return."
+   },
+   {
+    "id": "card_my6n7xxay3a8m",
+    "deckId": "dec_my6n7xxat862s",
+    "front": "Différence entre == et === ?",
+    "back": "=== compare la valeur ET le type, sans conversion. == convertit les types avant de comparer. Utilise === par défaut."
+   },
+   {
+    "id": "card_my6n7xxari3yv",
+    "deckId": "dec_my6n7xxat862s",
+    "front": "Que renvoie [1, 2, 3].map(x => x * 2) ?",
+    "back": "Un nouveau tableau [2, 4, 6]. Le tableau d'origine n'est pas modifié."
+   },
+   {
+    "id": "card_my6n7xxa01hgb",
+    "deckId": "dec_my6n7xxat862s",
+    "front": "À quoi sert Array.prototype.filter ?",
+    "back": "Il garde seulement les éléments pour lesquels la fonction renvoie true, dans un nouveau tableau."
+   },
+   {
+    "id": "card_my6n7xxa8z21i",
+    "deckId": "dec_my6n7xxat862s",
+    "front": "Que fait la boucle for...of ?",
+    "back": "Elle parcourt directement les valeurs d'un tableau ou d'une chaîne, sans passer par l'indice."
+   }
+  ],
+  "mindmaps": [
+   {
+    "id": "mm_my6nawqg9jvc6",
+    "title": "JavaScript — carte mentale de révision",
+    "subject": "web",
+    "courseId": "crs_my6n7axe0y1qp",
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "createdAt": 1798424146744,
+    "branches": [
+     {
+      "label": "Les fonctions",
+      "items": [
+       "Déclaration (function)",
+       "Fonction fléchée",
+       "Paramètres et return"
+      ]
+     },
+     {
+      "label": "Les tableaux",
+      "items": [
+       "map : transformer",
+       "filter : garder",
+       "reduce : cumuler"
+      ]
+     },
+     {
+      "label": "Les boucles",
+      "items": [
+       "for : nombre de tours connu",
+       "for...of : values",
+       "while : tant que la condition est vraie"
+      ]
+     }
+    ]
+   }
+  ],
+  "quizzes": [
+   {
+    "id": "qz_my6n9kkplfy9q",
+    "title": "Quiz JavaScript — fonctions, tableaux, boucles",
+    "subject": "web",
+    "courseId": "crs_my6n7axe0y1qp",
+    "authorId": "u_my6n0c55rf9sa",
+    "authorName": "Léa Martin",
+    "createdAt": 1798424084329,
+    "questions": [
+     {
+      "q": "Quelle méthode crée un nouveau tableau en transformant chaque élément ?",
+      "o": [
+       "map",
+       "filter",
+       "forEach",
+       "push"
+      ],
+      "a": 0
+     },
+     {
+      "q": "Que vaut [1, 2, 3, 4].filter(x => x % 2 === 0) ?",
+      "o": [
+       "[1, 3]",
+       "[2, 4]",
+       "[0, 2, 4]",
+       "6"
+      ],
+      "a": 1
+     },
+     {
+      "q": "Quel opérateur compare la valeur ET le type ?",
+      "o": [
+       "==",
+       "=",
+       "===",
+       "!="
+      ],
+      "a": 2
+     },
+     {
+      "q": "Que faudrait-il ajouter dans function f(a) { a + 1; } pour que f(2) renvoie 3 ?",
+      "o": [
+       "Le mot-clé return devant a + 1",
+       "Le mot-clé let",
+       "console.log",
+       "Rien, la fonction renvoie déjà 3"
+      ],
+      "a": 0
+     }
+    ]
+   }
+  ],
+  "groups": [
+   {
+    "id": "g_my6ne8r3ojjfh",
+    "name": "Révisions JavaScript — L2",
+    "desc": "Groupe pour réviser les bases de JavaScript avant le partiel : quiz, flashcards et entraide sur les exercices. Ouvert à tous les L1/L2.",
+    "emoji": "📚",
+    "ownerId": "u_my6n0c55rf9sa",
+    "ownerName": "Léa Martin",
+    "members": [
+     {
+      "id": "u_my6n0c55rf9sa",
+      "name": "Léa Martin"
+     }
+    ],
+    "channels": [
+     {
+      "id": "ch_my6ne8r38y9li",
+      "name": "général",
+      "createdAt": 1798424302287,
+      "messages": [
+       {
+        "id": "m_my6nekg2438fj",
+        "authorId": "u_my6n0c55rf9sa",
+        "authorName": "Léa Martin",
+        "text": "Bienvenue dans le groupe de révision ! J'ai ajouté un cours, une pile de flashcards et un quiz sur JavaScript dans l'onglet Cours. Commencez par le quiz, puis partagez vos questions ici.",
+        "createdAt": 1798424317442
+       }
+      ]
+     },
+     {
+      "id": "ch_my6newfsy9e76",
+      "name": "astuces",
+      "createdAt": 1798424332984,
+      "messages": [
+       {
+        "id": "m_my6neya9eeo36",
+        "authorId": "u_my6n0c55rf9sa",
+        "authorName": "Léa Martin",
+        "text": "Astuce du jour : pour retenir la différence entre map et filter, retiens que map transforme chaque élément, alors que filter en garde seulement certains. Testez avec le quiz du cours !",
+        "createdAt": 1798424335377
+       }
+      ]
+     }
+    ],
+    "createdAt": 1798424302287,
+    "updatedAt": 1798424332984
+   }
+  ],
+  "schedule": [
+   {
+    "id": "edt_my6nifyyyejov",
+    "ownerId": "u_my6n0c55rf9sa",
+    "title": "Algorithmique en C — CM",
+    "day": 0,
+    "start": "08:00",
+    "end": "10:00",
+    "room": "Amphi B",
+    "color": 0,
+    "createdAt": 1798424498266
+   },
+   {
+    "id": "edt_my6nik8zarkss",
+    "ownerId": "u_my6n0c55rf9sa",
+    "title": "Bases de données — TD",
+    "day": 2,
+    "start": "10:15",
+    "end": "12:15",
+    "room": "Salle 204",
+    "color": 1,
+    "createdAt": 1798424503812
+   }
+  ],
+  "todos": [
+   {
+    "id": "td_my6nj3erm3dht",
+    "ownerId": "u_my6n0c55rf9sa",
+    "text": "Réviser les flashcards JavaScript",
+    "due": "2026-12-29",
+    "done": true,
+    "doneAt": 1798424577017,
+    "createdAt": 1798424528643
+   },
+   {
+    "id": "td_my6nj4s909ebm",
+    "ownerId": "u_my6n0c55rf9sa",
+    "text": "Faire relire MoyenneFacile par un camarade",
+    "due": "2026-12-31",
+    "done": false,
+    "doneAt": null,
+    "createdAt": 1798424530425
+   },
+   {
+    "id": "td_my6nj661ge4gq",
+    "ownerId": "u_my6n0c55rf9sa",
+    "text": "Préparer le TD de bases de données",
+    "due": "2027-01-05",
+    "done": false,
+    "doneAt": null,
+    "createdAt": 1798424532217
+   }
+  ]
+ }
+}

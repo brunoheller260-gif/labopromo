@@ -3325,7 +3325,7 @@ function exportBackup(){
  downloadTextFile(`labopromo-sauvegarde-${dayKey()}.json`,JSON.stringify(payload,null,1),'application/json');
  toast('Sauvegarde de ton compte téléchargée. Garde ce fichier en sécurité.');
 }
-const BACKUP_LIST_KEYS=['projects','feedback','salon','ideas','ctemplates','courses','decks','cards','mindmaps','quizzes','groups','schedule','todos'];
+const BACKUP_LIST_KEYS=['projects','feedback','salon','chats','ideas','ctemplates','courses','decks','cards','mindmaps','quizzes','groups','schedule','todos'];
 function importBackupText(text){
  let parsed;try{parsed=JSON.parse(text)}catch{toast('Fichier JSON invalide.','err');return}
  const data=parsed&&parsed.type==='backup'&&parsed.data&&typeof parsed.data==='object'?parsed.data:null;
@@ -3343,9 +3343,10 @@ function importBackupText(text){
  const remapId=v=>typeof v==='string'&&idMap[v]?idMap[v]:v;
  const remapMsg=m=>m&&typeof m==='object'?{...m,authorId:remapId(m.authorId)}:m;
  const remap=rec=>{const r={...rec};['ownerId','authorId'].forEach(k=>{if(r[k])r[k]=remapId(r[k])});if(Array.isArray(r.participants))r.participants=r.participants.map(remapId);if(Array.isArray(r.members))r.members=r.members.map(m=>m&&typeof m==='object'?{...m,id:remapId(m.id)}:m);if(Array.isArray(r.comments))r.comments=r.comments.map(remapMsg);if(Array.isArray(r.messages))r.messages=r.messages.map(remapMsg);if(Array.isArray(r.channels))r.channels=r.channels.map(ch=>ch&&typeof ch==='object'?{...ch,messages:Array.isArray(ch.messages)?ch.messages.map(remapMsg):[]}:ch);return r};
- /* On compte d'abord ce qui sera ajouté, sans rien écrire. */
+ /* On compte d'abord ce qui sera ajouté, sans rien écrire. Les modèles personnels vivent dans state.customTemplates (clé de sauvegarde : ctemplates). */
+ const listState=k=>k==='ctemplates'?state.customTemplates:state[k];
  const listAdds={};let listCount=0;
- BACKUP_LIST_KEYS.forEach(k=>{const cur=Array.isArray(state[k])?state[k]:[],seen=new Set(cur.map(x=>x&&x.id)),add=[];(Array.isArray(data[k])?data[k]:[]).forEach(raw=>{if(raw&&typeof raw==='object'&&typeof raw.id==='string'&&!seen.has(raw.id)){seen.add(raw.id);add.push(raw)}});listAdds[k]=add;listCount+=add.length});
+ BACKUP_LIST_KEYS.forEach(k=>{const cur=Array.isArray(listState(k))?listState(k):[],seen=new Set(cur.map(x=>x&&x.id)),add=[];(Array.isArray(data[k])?data[k]:[]).forEach(raw=>{if(raw&&typeof raw==='object'&&typeof raw.id==='string'&&!seen.has(raw.id)){seen.add(raw.id);add.push(raw)}});listAdds[k]=add;listCount+=add.length});
  const favNew=[...new Set((Array.isArray(data.favs)?data.favs:[]).filter(x=>typeof x==='string'&&!state.favorites.includes(x)))];
  const pmNew={};let pmCount=0;
  if(data.pmsgs&&typeof data.pmsgs==='object'&&!Array.isArray(data.pmsgs))Object.keys(data.pmsgs).slice(0,5000).forEach(k=>{const cur=Array.isArray(state.pmsgs[k])?state.pmsgs[k]:[],seen=new Set(cur.map(m=>m&&m.id)),add=[];(Array.isArray(data.pmsgs[k])?data.pmsgs[k]:[]).forEach(raw=>{if(raw&&typeof raw==='object'&&typeof raw.id==='string'&&!seen.has(raw.id)){seen.add(raw.id);add.push(raw)}});if(add.length){pmNew[k]=add;pmCount+=add.length}});
@@ -3355,7 +3356,7 @@ function importBackupText(text){
  const parts=[],others=listCount-listAdds.projects.length;if(newAccounts.length)parts.push(`${newAccounts.length} compte${newAccounts.length>1?'s':''}`);if(listAdds.projects.length)parts.push(`${listAdds.projects.length} projet${listAdds.projects.length>1?'s':''}`);if(others)parts.push(`${others} autre${others>1?'s':''} élément${others>1?'s':''}`);if(pmCount)parts.push(`${pmCount} message${pmCount>1?'s':''} privé${pmCount>1?'s':''}`);if(favNew.length)parts.push(`${favNew.length} favori${favNew.length>1?'s':''}`);
  openConfirm({title:'Ajouter cette sauvegarde ?',text:`Sauvegarde du ${when} : ${parts.join(', ')}, ajoutés à cet appareil. Rien n'est effacé et le mot de passe d'un compte déjà présent n'est pas modifié.`,confirmLabel:'Ajouter à mes données',onConfirm(){
   newAccounts.forEach(a=>state.accounts.push(a));
-  BACKUP_LIST_KEYS.forEach(k=>listAdds[k].forEach(rec=>state[k].push(remap(rec))));
+  BACKUP_LIST_KEYS.forEach(k=>{const arr=listState(k);if(Array.isArray(arr))listAdds[k].forEach(rec=>arr.push(remap(rec)))});
   favNew.forEach(id=>state.favorites.push(id));
   Object.keys(pmNew).forEach(k=>{if(!Array.isArray(state.pmsgs[k]))state.pmsgs[k]=[];pmNew[k].forEach(m=>state.pmsgs[k].push(remap(m)))});
   Object.keys(metaNew).forEach(k=>{state.meta[k]=metaNew[k]});

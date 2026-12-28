@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoyenneFacile — exemple de projet LaboPromo</title>
+<style>
+  :root { --ink:#1c1b18; --muted:#6b665c; --bg:#f7f4ec; --card:#fffdf7; --line:#e3ddcf; --accent:#1f6f4a; --soft:#e7f1eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:680px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:1.9rem; line-height:1.15; margin:0 0 6px; }
+  p.sub { color:var(--muted); margin:0 0 22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:0 1px 0 rgba(0,0,0,.03); }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  input { width:100%; font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:#fff; }
+  input[type=number] { max-width:96px; }
+  button { font:inherit; font-weight:650; border-radius:10px; border:1px solid var(--line); padding:9px 14px; cursor:pointer; background:#fff; color:var(--ink); }
+  button.primary { background:var(--ink); border-color:var(--ink); color:#fff; }
+  button.link { border:none; background:none; color:var(--accent); padding:4px 6px; font-weight:600; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px; }
+  .result { margin-top:18px; background:var(--soft); border-radius:14px; padding:16px 18px; }
+  .result strong { display:block; font-size:2rem; line-height:1.1; }
+  .result .mention { color:var(--accent); font-weight:650; }
+  .hint { color:var(--muted); font-size:.88rem; margin-top:10px; }
+  .err { color:#a3261b; font-size:.9rem; min-height:1.2em; }
+  :focus-visible { outline:3px solid #e0a800; outline-offset:2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MoyenneFacile</h1>
+  <p class="sub">Calcule ta moyenne pondérée L1/L2 en quelques secondes. Tout reste dans ton navigateur.</p>
+
+  <div class="card">
+    <table>
+      <thead><tr><th scope="col">Matière</th><th scope="col">Coeff.</th><th scope="col">Note / 20</th><th><span class="sr">Action</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="row">
+      <button type="button" id="add" class="primary">+ Ajouter une matière</button>
+      <button type="button" id="reset" class="link">Tout effacer</button>
+    </div>
+    <p class="err" id="msg" role="alert"></p>
+
+    <div class="result" aria-live="polite">
+      <span class="hint" style="margin:0">Ta moyenne pondérée</span>
+      <strong id="avg">— / 20</strong>
+      <span class="mention" id="mention"></span>
+    </div>
+    <p class="hint">Les matières et les notes sont enregistrées sur cet appareil (stockage local du navigateur). Aucune donnée n'est envoyée.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'moyennefacile-v1';
+  var rowsEl = document.getElementById('rows');
+  var avgEl = document.getElementById('avg');
+  var mentionEl = document.getElementById('mention');
+  var msgEl = document.getElementById('msg');
+  var state = load();
+
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(s) ? s : []; }
+    catch (e) { return []; }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function mention(m) {
+    if (m === null) return '';
+    if (m >= 16) return 'Mention Très bien';
+    if (m >= 14) return 'Mention Bien';
+    if (m >= 12) return 'Mention Assez bien';
+    if (m >= 10) return 'Validé';
+    return 'Moyenne insuffisante : rattrapage conseillé';
+  }
+
+  function compute() {
+    var total = 0, coefs = 0;
+    for (var i = 0; i < state.length; i++) {
+      var r = state[i];
+      if (r.name.trim() === '') continue;
+      var c = Number(r.coef), n = Number(r.note);
+      if (isFinite(c) && c > 0 && isFinite(n) && n >= 0 && n <= 20) { total += c * n; coefs += c; }
+    }
+    return coefs > 0 ? total / coefs : null;
+  }
+
+  function render() {
+    rowsEl.innerHTML = '';
+    state.forEach(function (r, i) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><input type="text" maxlength="60" placeholder="Ex. Algorithmique" aria-label="Matière ' + (i + 1) + '"></td>' +
+        '<td><input type="number" min="1" max="20" step="0.5" aria-label="Coefficient ' + (i + 1) + '"></td>' +
+        '<td><input type="number" min="0" max="20" step="0.25" aria-label="Note sur 20, matière ' + (i + 1) + '"></td>' +
+        '<td><button type="button" class="link" aria-label="Supprimer la matière ' + (i + 1) + '">✕</button></td>';
+      var inputs = tr.querySelectorAll('input');
+      inputs[0].value = r.name; inputs[1].value = r.coef; inputs[2].value = r.note;
+      inputs[0].addEventListener('input', function () { r.name = this.value; save(); update(); });
+      inputs[1].addEventListener('input', function () { r.coef = this.value; save(); update(); });
+      inputs[2].addEventListener('input', function () { r.note = this.value; save(); update(); });
+      tr.querySelector('button').addEventListener('click', function () {
+        state.splice(i, 1); save(); render(); update();
+      });
+      rowsEl.appendChild(tr);
+    });
+    if (!state.length) {
+      rowsEl.innerHTML = '<tr><td colspan="4" class="hint">Aucune matière pour le moment. Clique sur « Ajouter une matière ».</td></tr>';
+    }
+  }
+
+  function update() {
+    var bad = state.some(function (r) {
+      if (r.name.trim() === '' && String(r.note).trim() === '' && String(r.coef).trim() === '') return false;
+      var c = Number(r.coef), n = Number(r.note);
+      return !(c > 0 && c <= 20 && isFinite(n) && n >= 0 && n <= 20);
+    });
+    msgEl.textContent = bad ? 'Vérifie les coefficients (1 à 20) et les notes (0 à 20).' : '';
+    var m = compute();
+    avgEl.textContent = m === null ? '— / 20' : m.toFixed(2).replace('.', ',') + ' / 20';
+    mentionEl.textContent = mention(m);
+  }
+
+  document.getElementById('add').addEventListener('click', function () {
+    state.push({ name: '', coef: '', note: '' }); save(); render(); update();
+    var first = rowsEl.querySelector('tr:last-child input');
+    if (first) first.focus();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    if (!state.length) return;
+    state = []; save(); render(); update();
+  });
+
+  if (!state.length) state = [
+    { name: 'Algorithmique en C', coef: '4', note: '14' },
+    { name: 'Bases de données', coef: '3', note: '12.5' },
+    { name: 'Anglais', coef: '2', note: '16' }
+  ];
+  render(); update();
+})();
+</script>
+</body>
+</html>

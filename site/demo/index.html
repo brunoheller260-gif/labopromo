@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaboPromo — démo complète : parcours, compte de test et résultats</title>
+<meta name="description" content="Démo complète de LaboPromo : un parcours réel sur le site publié, toutes les fonctionnalités, un projet d'exemple qui marche, un compte de test et une sauvegarde à restaurer.">
+<style>
+  :root { --ink:#1c1b18; --muted:#6b665c; --bg:#f7f4ec; --card:#fffdf7; --line:#e3ddcf; --yellow:#f5c518; --dark:#171612; --ok:#1f6f4a; --soft:#e7f1eb; --danger:#a3261b; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  a { color:inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 18px; }
+  header.top { background:var(--dark); color:#fff; padding:34px 0 30px; border-bottom:6px solid var(--yellow); }
+  .brand { display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:1.15rem; letter-spacing:-.01em; color:#fff; text-decoration:none; }
+  .brand i { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:9px; background:var(--yellow); color:var(--dark); font-style:normal; font-size:15px; }
+  .kicker { text-transform:uppercase; letter-spacing:.12em; font-size:.74rem; font-weight:700; color:var(--yellow); margin:22px 0 6px; }
+  header.top h1 { font-size:clamp(1.9rem,4.4vw,2.9rem); line-height:1.08; margin:0 0 12px; letter-spacing:-.02em; }
+  header.top p.lead { margin:0; color:#d9d4c6; max-width:64ch; }
+  header.top .tagline { display:inline-block; margin-top:16px; padding:6px 12px; border:1px solid #3a382f; border-radius:99px; font-size:.85rem; color:#fff; }
+  nav.toc { background:#fffdf7; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  nav.toc .wrap { display:flex; gap:6px; overflow-x:auto; padding:10px 18px; }
+  nav.toc a { flex:none; text-decoration:none; font-size:.86rem; font-weight:650; padding:6px 11px; border-radius:99px; border:1px solid var(--line); white-space:nowrap; background:#fff; }
+  nav.toc a:hover { background:#f1ecdf; }
+  main { padding:26px 0 70px; }
+  section { margin:0 0 34px; }
+  h2 { font-size:clamp(1.4rem,2.8vw,1.9rem); line-height:1.15; letter-spacing:-.01em; margin:0 0 6px; }
+  h2 .num { display:inline-grid; place-items:center; vertical-align:middle; width:32px; height:32px; margin-right:8px; border-radius:10px; background:var(--dark); color:var(--yellow); font-size:.95rem; }
+  h3 { font-size:1.12rem; margin:26px 0 8px; }
+  p { margin:0 0 12px; }
+  .muted { color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; }
+  .card + .card { margin-top:14px; }
+  .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  @media (max-width:760px){ .grid2 { grid-template-columns:1fr; } }
+  .btn { display:inline-flex; align-items:center; gap:7px; background:var(--dark); color:#fff; text-decoration:none; font-weight:700; padding:11px 16px; border-radius:11px; font-size:.95rem; }
+  .btn.alt { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .btn.yellow { background:var(--yellow); color:var(--dark); }
+  .btn:hover { filter:brightness(1.06); }
+  .btnrow { display:flex; flex-wrap:wrap; gap:9px; }
+  code, kbd { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.9em; background:#f1ecdf; border:1px solid var(--line); border-radius:6px; padding:1px 5px; }
+  pre { margin:0; background:var(--dark); color:#f4f1e6; border-radius:12px; padding:16px 18px; overflow:auto; font-size:.83rem; line-height:1.5; }
+  pre code { background:none; border:none; padding:0; color:inherit; font-size:inherit; }
+  .creds { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:10px 0 0; font-size:.95rem; }
+  .creds dt { color:var(--muted); }
+  .creds dd { margin:0; font-weight:650; }
+  ol.steps { margin:8px 0 0; padding-left:22px; }
+  ol.steps li { margin-bottom:7px; }
+  .note { background:#fff8de; border:1px solid #ecd98a; border-radius:12px; padding:12px 14px; font-size:.93rem; }
+  .note b { font-weight:750; }
+  .ok { background:var(--soft); border:1px solid #b8d6c5; border-radius:12px; padding:12px 14px; font-size:.93rem; }
+  table { width:100%; border-collapse:collapse; font-size:.93rem; }
+  th, td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:.76rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .tablewrap { overflow-x:auto; }
+  figure { margin:16px 0 0; }
+  figure img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--line); background:#fff; box-shadow:0 10px 24px rgba(23,22,18,.08); }
+  figcaption { font-size:.86rem; color:var(--muted); margin-top:7px; }
+  .twocol { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px){ .twocol { grid-template-columns:1fr; } }
+  .shotlist { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  @media (max-width:760px){ .shotlist { grid-template-columns:1fr; } }
+  .shotlist figure { margin:0; }
+  .pill { display:inline-block; font-size:.74rem; font-weight:750; letter-spacing:.04em; text-transform:uppercase; padding:3px 9px; border-radius:99px; background:var(--dark); color:var(--yellow); }
+  details { border:1px solid var(--line); border-radius:12px; background:#fff; padding:0 14px; margin-top:12px; }
+  summary { cursor:pointer; font-weight:700; padding:12px 0; }
+  details pre { margin:0 0 14px; }
+  footer { border-top:1px solid var(--line); padding:22px 0 40px; color:var(--muted); font-size:.9rem; }
+  footer a { color:var(--ink); }
+  ul.tight { margin:6px 0 0; padding-left:20px; }
+  ul.tight li { margin-bottom:5px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><i>✦</i>LaboPromo.</a>
+    <div class="kicker">Démo complète · toutes les fonctionnalités</div>
+    <h1>Un parcours réel,<br>du premier clic à la sauvegarde.</h1>
+    <p class="lead">Cette démo a été faite pour de vrai dans LaboPromo, sur le site publié : un compte local, un projet d’exemple qui fonctionne, des retours, un Crash-Test, un cours, des flashcards, un quiz, une carte mentale, un groupe, un chat privé, un agenda, des notifications et une sauvegarde à restaurer sur votre appareil.</p>
+    <span class="tagline">100 % local dans le navigateur · aucun serveur, aucun compte en ligne</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="wrap">
+    <a href="#tester">Tester maintenant</a>
+    <a href="#exemple">Projet d’exemple</a>
+    <a href="#resultats">Résultats réels</a>
+    <a href="#parcours">Le parcours en 16 étapes</a>
+    <a href="#limites">Limites</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="tester">
+    <h2>1. Tester maintenant</h2>
+    <p>Il y a deux façons de voir la démo : ouvrir le compte de test fourni, ou refaire le parcours vous-même. Les deux se passent dans votre navigateur : rien n’est envoyé à un serveur.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <span class="pill">Compte de test</span>
+        <h3 style="margin-top:10px">Se connecter directement</h3>
+        <dl class="creds">
+          <dt>Nom</dt><dd>Léa Martin (L2)</dd>
+          <dt>E-mail</dt><dd>lea.martin@exemple.fr</dd>
+          <dt>Mot de passe</dt><dd>demo2026</dd>
+        </dl>
+        <p class="muted" style="margin-top:12px;font-size:.9rem">Ce compte n’existe que dans la sauvegarde fournie : il faut d’abord la restaurer (étape ci-contre). <code>exemple.fr</code> est une adresse fictive.</p>
+      </div>
+      <div class="card">
+        <span class="pill">Sauvegarde</span>
+        <h3 style="margin-top:10px">Charger la démo sur votre appareil</h3>
+        <ol class="steps">
+          <li>Ouvrez le site (<a href="https://brunoheller260-gif.github.io/labopromo/">adresse principale</a> ou <a href="https://labopromo-rlzo8t.freebuff.site/">adresse de secours</a>).</li>
+          <li>Cliquez sur <b>Explorer sans compte</b> (ou créez un compte local au hasard).</li>
+          <li>Allez dans <b>Profil → Mes données → Restaurer une sauvegarde</b> et choisissez le fichier <a href="demo-labopromo-sauvegarde.json" download>demo-labopromo-sauvegarde.json</a>.</li>
+          <li>Déconnectez-vous (<b>Profil → Sécurité → Me déconnecter</b>), puis connectez-vous avec le compte de test ci-contre.</li>
+        </ol>
+        <div class="btnrow" style="margin-top:12px">
+          <a class="btn" href="demo-labopromo-sauvegarde.json" download>Télécharger la sauvegarde</a>
+          <a class="btn alt" href="https://brunoheller260-gif.github.io/labopromo/">Ouvrir LaboPromo</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:14px">
+      <b>À savoir :</b> le fichier de sauvegarde contient l’empreinte du mot de passe du compte de test (comme l’explique l’application). Gardez-le pour vous. Une restauration ajoute les données sans rien effacer et ne modifie jamais le mot de passe d’un compte déjà présent. Les photos, documents et vocaux ne sont pas inclus dans le fichier.
+    </div>
+    <p class="ok" style="margin-top:10px"><b>Vérifié :</b> la restauration de ce fichier a été testée dans un navigateur vierge (compte découverte), puis la connexion avec le compte de test. On retrouve bien le projet, ses 3 retours, le cours, les 5 flashcards, le quiz, la carte mentale, l’idée, le groupe et ses 2 salons, la discussion privée, les 2 créneaux, les 3 tâches, le favori et la variante de modèle.</p>
+
+    <h3>Liens de test</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Quoi</th><th>Lien</th></tr></thead>
+        <tbody>
+          <tr><td>Site principal (GitHub Pages)</td><td><a href="https://brunoheller260-gif.github.io/labopromo/">https://brunoheller260-gif.github.io/labopromo/</a></td></tr>
+          <tr><td>Site de secours (Freebuff)</td><td><a href="https://labopromo-rlzo8t.freebuff.site/">https://labopromo-rlzo8t.freebuff.site/</a></td></tr>
+          <tr><td>Page de cette démo (en ligne)</td><td><a href="https://brunoheller260-gif.github.io/labopromo/demo/">https://brunoheller260-gif.github.io/labopromo/demo/</a></td></tr>
+          <tr><td>Projet d’exemple en ligne</td><td><a href="exemple-moyennefacile.html">demo/exemple-moyennefacile.html</a> (relatif à ce site)</td></tr>
+          <tr><td>Sauvegarde de démo</td><td><a href="demo-labopromo-sauvegarde.json" download>demo/demo-labopromo-sauvegarde.json</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:8px;font-size:.9rem">Pour tester le multi-comptes (chat privé, commentaires, fork) : le compte découverte <b>Mr Brad</b> est déjà présent dans l’application. Déconnectez-vous, cliquez sur <b>Explorer sans compte</b>, et vous verrez la discussion et les notifications côté Mr Brad.</p>
+  </section>
+
+  <section id="exemple">
+    <h2>2. Le projet d’exemple : MoyenneFacile</h2>
+    <p><b>MoyenneFacile</b> est un vrai petit projet, écrit pour cette démo : une page unique qui calcule une moyenne pondérée à partir des notes et des coefficients, affiche le résultat sur 20 et la mention correspondante, et garde les matières enregistrées dans le navigateur. Il sert à remplir la fiche projet « Publier un projet » : titre, description, domaine, tags, lien démo, avancement et code partagé.</p>
+    <div class="btnrow" style="margin:6px 0 4px">
+      <a class="btn yellow" href="exemple-moyennefacile.html">Ouvrir MoyenneFacile (démo en ligne)</a>
+      <a class="btn alt" href="exemple-moyennefacile.html" download="exemple-moyennefacile.html">Télécharger le fichier .html</a>
+    </div>
+    <p class="muted" style="font-size:.9rem">Le fichier ne dépend de rien : il s’ouvre seul dans n’importe quel navigateur, même sans réseau. Avec les 3 matières d’exemple (Algorithmique coef. 4 note 14 ; Bases de données coef. 3 note 12,5 ; Anglais coef. 2 note 16), il affiche <b>13,94 / 20 — Mention Assez bien</b>.</p>
+    <figure><img src="img/26-exemple-moyennefacile.webp" loading="lazy" alt="MoyenneFacile : tableau de trois matières avec coefficients et notes, résultat 13,94 / 20 et Mention Assez bien"><figcaption>MoyenneFacile tel qu’il s’ouvre dans le navigateur (capture réelle de la page d’exemple en ligne).</figcaption></figure>
+    <p class="muted" style="font-size:.9rem;margin-top:10px">Vérifié dans le navigateur : note d’Algorithmique passée à 8 → 11,28 / 20 (« Validé ») ; ajout de Maths (coef. 2, note 18) → 12,50 / 20 ; coefficient 0 → message d’erreur ; après rechargement, les matières sont conservées ; « Tout effacer » remet le tableau à zéro.</p>
+
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-top:0">Ce que fait le code</h3>
+      <ul class="tight">
+        <li>Une ligne par matière : nom, coefficient (1 à 20), note sur 20 ; bouton pour supprimer une ligne.</li>
+        <li>Calcul de la moyenne pondérée en direct, avec message d’erreur si une valeur est hors limites.</li>
+        <li>Mention automatique : Très bien (≥ 16), Bien (≥ 14), Assez bien (≥ 12), Validé (≥ 10), sinon « rattrapage conseillé ».</li>
+        <li>Sauvegarde des matières dans le stockage local du navigateur (<code>moyennefacile-v1</code>), aucune donnée envoyée.</li>
+        <li>Accessible : étiquettes sur chaque champ, zone de résultat annoncée (<code>aria-live</code>), focus visible, fonctionnement au clavier.</li>
+      </ul>
+      <details>
+        <summary>Voir le code JavaScript complet (88 lignes, 3774 caractères) — c’est le code collé dans la fiche du projet</summary>
+        <pre><code>(function () {
+  &#x27;use strict&#x27;;
+  var KEY = &#x27;moyennefacile-v1&#x27;;
+  var rowsEl = document.getElementById(&#x27;rows&#x27;);
+  var avgEl = document.getElementById(&#x27;avg&#x27;);
+  var mentionEl = document.getElementById(&#x27;mention&#x27;);
+  var msgEl = document.getElementById(&#x27;msg&#x27;);
+  var state = load();
+
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY) || &#x27;[]&#x27;); return Array.isArray(s) ? s : []; }
+    catch (e) { return []; }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function mention(m) {
+    if (m === null) return &#x27;&#x27;;
+    if (m &gt;= 16) return &#x27;Mention Très bien&#x27;;
+    if (m &gt;= 14) return &#x27;Mention Bien&#x27;;
+    if (m &gt;= 12) return &#x27;Mention Assez bien&#x27;;
+    if (m &gt;= 10) return &#x27;Validé&#x27;;
+    return &#x27;Moyenne insuffisante : rattrapage conseillé&#x27;;
+  }
+
+  function compute() {
+    var total = 0, coefs = 0;
+    for (var i = 0; i &lt; state.length; i++) {
+      var r = state[i];
+      if (r.name.trim() === &#x27;&#x27;) continue;
+      var c = Number(r.coef), n = Number(r.note);
+      if (isFinite(c) &amp;&amp; c &gt; 0 &amp;&amp; isFinite(n) &amp;&amp; n &gt;= 0 &amp;&amp; n &lt;= 20) { total += c * n; coefs += c; }
+    }
+    return coefs &gt; 0 ? total / coefs : null;
+  }
+
+  function render() {
+    rowsEl.innerHTML = &#x27;&#x27;;
+    state.forEach(function (r, i) {
+      var tr = document.createElement(&#x27;tr&#x27;);
+      tr.innerHTML =
+        &#x27;&lt;td&gt;&lt;input type=&quot;text&quot; maxlength=&quot;60&quot; placeholder=&quot;Ex. Algorithmique&quot; aria-label=&quot;Matière &#x27; + (i + 1) + &#x27;&quot;&gt;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&lt;input type=&quot;number&quot; min=&quot;1&quot; max=&quot;20&quot; step=&quot;0.5&quot; aria-label=&quot;Coefficient &#x27; + (i + 1) + &#x27;&quot;&gt;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; max=&quot;20&quot; step=&quot;0.25&quot; aria-label=&quot;Note sur 20, matière &#x27; + (i + 1) + &#x27;&quot;&gt;&lt;/td&gt;&#x27; +
+        &#x27;&lt;td&gt;&lt;button type=&quot;button&quot; class=&quot;link&quot; aria-label=&quot;Supprimer la matière &#x27; + (i + 1) + &#x27;&quot;&gt;✕&lt;/button&gt;&lt;/td&gt;&#x27;;
+      var inputs = tr.querySelectorAll(&#x27;input&#x27;);
+      inputs[0].value = r.name; inputs[1].value = r.coef; inputs[2].value = r.note;
+      inputs[0].addEventListener(&#x27;input&#x27;, function () { r.name = this.value; save(); update(); });
+      inputs[1].addEventListener(&#x27;input&#x27;, function () { r.coef = this.value; save(); update(); });
+      inputs[2].addEventListener(&#x27;input&#x27;, function () { r.note = this.value; save(); update(); });
+      tr.querySelector(&#x27;button&#x27;).addEventListener(&#x27;click&#x27;, function () {
+        state.splice(i, 1); save(); render(); update();
+      });
+      rowsEl.appendChild(tr);
+    });
+    if (!state.length) {
+      rowsEl.innerHTML = &#x27;&lt;tr&gt;&lt;td colspan=&quot;4&quot; class=&quot;hint&quot;&gt;Aucune matière pour le moment. Clique sur « Ajouter une matière ».&lt;/td&gt;&lt;/tr&gt;&#x27;;
+    }
+  }
+
+  function update() {
+    var bad = state.some(function (r) {
+      if (r.name.trim() === &#x27;&#x27; &amp;&amp; String(r.note).trim() === &#x27;&#x27; &amp;&amp; String(r.coef).trim() === &#x27;&#x27;) return false;
+      var c = Number(r.coef), n = Number(r.note);
+      return !(c &gt; 0 &amp;&amp; c &lt;= 20 &amp;&amp; isFinite(n) &amp;&amp; n &gt;= 0 &amp;&amp; n &lt;= 20);
+    });
+    msgEl.textContent = bad ? &#x27;Vérifie les coefficients (1 à 20) et les notes (0 à 20).&#x27; : &#x27;&#x27;;
+    var m = compute();
+    avgEl.textContent = m === null ? &#x27;— / 20&#x27; : m.toFixed(2).replace(&#x27;.&#x27;, &#x27;,&#x27;) + &#x27; / 20&#x27;;
+    mentionEl.textContent = mention(m);
+  }
+
+  document.getElementById(&#x27;add&#x27;).addEventListener(&#x27;click&#x27;, function () {
+    state.push({ name: &#x27;&#x27;, coef: &#x27;&#x27;, note: &#x27;&#x27; }); save(); render(); update();
+    var first = rowsEl.querySelector(&#x27;tr:last-child input&#x27;);
+    if (first) first.focus();
+  });
+  document.getElementById(&#x27;reset&#x27;).addEventListener(&#x27;click&#x27;, function () {
+    if (!state.length) return;
+    state = []; save(); render(); update();
+  });
+
+  if (!state.length) state = [
+    { name: &#x27;Algorithmique en C&#x27;, coef: &#x27;4&#x27;, note: &#x27;14&#x27; },
+    { name: &#x27;Bases de données&#x27;, coef: &#x27;3&#x27;, note: &#x27;12.5&#x27; },
+    { name: &#x27;Anglais&#x27;, coef: &#x27;2&#x27;, note: &#x27;16&#x27; }
+  ];
+  render(); update();
+})();</code></pre>
+      </details>
+    </div>
+  </section>
+
+  <section id="resultats">
+    <h2>3. Ce que la démo a réellement produit</h2>
+    <p>Tout ce qui suit a été fait dans l’application publiée, avec le compte de Léa (et Mr Brad pour l’autre côté de l’échange). Les chiffres sont ceux de la sauvegarde fournie.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Fonctionnalité</th><th>Résultat obtenu</th></tr></thead>
+        <tbody>
+          <tr><td>Compte local</td><td>Léa Martin, L2, compétences HTML, CSS, JavaScript, Python, présentation remplie.</td></tr>
+          <tr><td>Projet publié</td><td>« MoyenneFacile — calcule ta moyenne L1/L2 », Dev Web, Vitrine, ouvert au Crash-Test, 4 tags, 70 %, lien démo, 3 774 caractères de code.</td></tr>
+          <tr><td>Retours sur le projet</td><td>3 retours : 1 commentaire, 1 amélioration avec extrait de code, 1 faille de gravité Moyenne avec correction obligatoire.</td></tr>
+          <tr><td>Aimer / Forker</td><td>2 « j’aime » (Léa et Mr Brad) et 1 fork réalisé par Mr Brad.</td></tr>
+          <tr><td>Idées</td><td>« Générateur d’emploi du temps sans trous », Algo, difficulté Moyen.</td></tr>
+          <tr><td>Cours</td><td>« JavaScript — fonctions, tableaux et boucles », 4 parties rédigées.</td></tr>
+          <tr><td>Flashcards</td><td>Pile de 5 cartes ; session terminée avec 4 / 5 « je savais ».</td></tr>
+          <tr><td>Quiz</td><td>4 questions ; quiz terminé avec 4 / 4, sans faute.</td></tr>
+          <tr><td>Carte mentale</td><td>3 branches (fonctions, tableaux, boucles) et 9 éléments.</td></tr>
+          <tr><td>Salon</td><td>1 message publié, aimé, modifié, puis commenté par Mr Brad.</td></tr>
+          <tr><td>Groupes</td><td>« Révisions JavaScript — L2 » créé, 2 salons (#général, #astuces), 1 message dans chacun.</td></tr>
+          <tr><td>Chat privé</td><td>Discussion Léa ↔ Mr Brad : 2 messages (question de Léa, retour détaillé de Mr Brad).</td></tr>
+          <tr><td>Modèles</td><td>1 modèle mis en favori, code complet copié, 1 variante créée (« Portfolio Sunset · Contrasté — variante »).</td></tr>
+          <tr><td>Agenda</td><td>2 créneaux (lundi 08:00–10:00 Algorithmique en C ; mercredi 10:15–12:15 Bases de données) et 3 tâches, dont 1 terminée.</td></tr>
+          <tr><td>Notifications</td><td>« Mr Brad a commenté ta publication », « Message privé de Mr Brad », « Nouveau projet : Fork de MoyenneFacile… ».</td></tr>
+          <tr><td>Profil & données</td><td>Portfolio mis à jour, statistiques du compte, export d’une sauvegarde de 19 Ko, page Sécurité (e-mail, mot de passe, suppression).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="parcours">
+    <h2>4. Le parcours, étape par étape</h2>
+    <p>Les captures sont de vraies captures du site publié, prises pendant le parcours (ordinateur, 1280 × 900), avec le compte de Léa.</p>
+
+    <h3>Étape 1 — Connexion et inscription</h3>
+    <p>L’écran d’ouverture propose trois chemins : se connecter, créer un compte local, ou explorer sans compte (compte découverte Mr Brad). Ici, Léa a créé son compte local : nom, niveau L2, e-mail <code>lea.martin@exemple.fr</code>, mot de passe <code>demo2026</code>, compétences et acceptation des CGU.</p>
+    <figure><img src="img/01-connexion.webp" loading="lazy" alt="Écran de connexion de LaboPromo avec l’aperçu de l’accueil et le bouton Explorer sans compte"><figcaption>L’écran de connexion : à gauche l’aperçu réel de l’accueil, à droite la connexion, l’inscription et le compte découverte.</figcaption></figure>
+    <div class="shotlist" style="margin-top:16px">
+      <figure><img src="img/02-accueil-mobile.webp" loading="lazy" alt="Accueil de LaboPromo sur mobile avec le message Bonjour, Léa"><figcaption>L’accueil sur téléphone, une fois connectée : « Bonjour, Léa. »</figcaption></figure>
+      <div class="card" style="align-self:start">
+        <h3 style="margin-top:0">À vérifier vous-même</h3>
+        <ul class="tight">
+          <li>Créer un compte vide : le guide en 8 étapes s’ouvre au premier lancement (fermeture avec Échap).</li>
+          <li>Se déconnecter, se reconnecter : le compte et les données restent dans le navigateur.</li>
+          <li>« Mot de passe oublié ? » : l’application explique qu’il n’y a pas de serveur, donc pas de réinitialisation par e-mail.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Étape 2 — Publier un projet</h3>
+    <p>Formulaire « Publier un projet » : titre, description, domaine (Dev Web), mode (Vitrine), case Crash-Test ouverte, tags, lien démo, avancement (70 %), photo facultative, code à partager (le JavaScript de MoyenneFacile) et option « Protéger mon code ». Le projet est publié et sa fiche s’ouvre :</p>
+    <figure><img src="img/03-projet-publie.webp" loading="lazy" alt="Fiche du projet MoyenneFacile avec les badges Dev Web, Vitrine, Crash-Test ouvert et Ton projet"><figcaption>La fiche du projet juste après la publication : badges, lien « Démo en ligne », code partagé, documents et discussion.</figcaption></figure>
+
+    <h3>Étape 3 — Retours, amélioration et Crash-Test</h3>
+    <p>Sous la même fiche, l’onglet <b>Commentaire</b> ajoute un avis, <b>Amélioration</b> exige un extrait de code, et <b>Faille</b> (Crash-Test éthique) exige une gravité et une correction : impossible de signaler un problème sans proposer de solution. Les trois ont été enregistrés :</p>
+    <figure><img src="img/04-crash-test.webp" loading="lazy" alt="Les trois retours affichés dans la fiche de MoyenneFacile : commentaire, amélioration avec code, faille avec correction"><figcaption>Les 3 retours enregistrés sur le projet : commentaire, amélioration avec code, faille « Moyen » avec correction obligatoire.</figcaption></figure>
+
+    <h3>Étape 4 — La vitrine des projets</h3>
+    <p>L’onglet <b>Projets</b> montre les cartes de toute la promo, avec recherche, filtres par mode et par domaine, favoris, compteurs d’avis et barre d’avancement. Le projet de Léa y apparaît en tête (le tri est par date).</p>
+    <figure><img src="img/05-projets.webp" loading="lazy" alt="Page Projets avec la carte MoyenneFacile à côté de ShadowNotes, CampusGo et AlgoMaze"><figcaption>La vitrine : MoyenneFacile côtoie les projets de démonstration (ShadowNotes, CampusGo, AlgoMaze…).</figcaption></figure>
+
+    <h3>Étape 5 — Le laboratoire de Crash-Test</h3>
+    <p>L’onglet <b>Test</b> rappelle les règles (autorisation, preuve, bienveillance, correction obligatoire) et liste les projets ouverts au Crash-Test. Le bouton « Proposer une idée de défi » ouvre le formulaire de la boîte à idées.</p>
+    <figure><img src="img/06-labotest.webp" loading="lazy" alt="Page Test : laboratoire de Crash-Test, règles et projets ouverts"><figcaption>Le labo de Crash-Test : 4 projets ouverts, compteurs de failles et de corrections proposées.</figcaption></figure>
+
+    <h3>Étape 6 — La boîte à idées</h3>
+    <p>Idée ajoutée : « Générateur d’emploi du temps sans trous » (Algo, Moyen). La page propose aussi une idée au hasard, la mise en avant d’une idée et « En faire un projet » (qui préremplit le formulaire de publication).</p>
+    <figure><img src="img/07-idees.webp" loading="lazy" alt="Page Idées avec l’idée Générateur d’emploi du temps sans trous et les idées du jour"><figcaption>L’idée de Léa, mise en avant, avec les 3 idées du jour.</figcaption></figure>
+
+    <h3>Étape 7 — Cours, flashcards, quiz et carte mentale</h3>
+    <p>L’espace <b>Cours</b> regroupe quatre outils. Léa a écrit un résumé de cours en 4 parties, une pile de 5 flashcards, un quiz de 4 questions et une carte mentale, tous liés au même cours JavaScript.</p>
+    <aside>
+    <div class="twocol">
+      <figure><img src="img/08-cours.webp" loading="lazy" alt="Page Cours et révisions avec l’onglet Résumés"><figcaption>Les résumés de cours de la promo, dont celui de Léa.</figcaption></figure>
+      <figure><img src="img/09-flashcards.webp" loading="lazy" alt="Session de flashcards : recto avec la question et boutons À revoir et Je savais"><figcaption>Session de flashcards : recto, puis verso, puis « Je savais » ou « À revoir ».</figcaption></figure>
+      <figure><img src="img/10-flashcards-resultat.webp" loading="lazy" alt="Fin de la pile de flashcards : 4 sur 5"><figcaption>Fin de la pile : 4 / 5 cartes sues.</figcaption></figure>
+      <figure><img src="img/11-quiz.webp" loading="lazy" alt="Question de quiz à choix multiples avec les réponses A à D"><figcaption>Le quiz : 4 questions à choix multiples, correction immédiate.</figcaption></figure>
+      <figure><img src="img/12-quiz-resultat.webp" loading="lazy" alt="Résultat du quiz : 4 sur 4, sans faute"><figcaption>Résultat du quiz : 4 / 4.</figcaption></figure>
+      <figure><img src="img/13-carte-mentale.webp" loading="lazy" alt="Carte mentale JavaScript avec trois branches : fonctions, tableaux, boucles"><figcaption>La carte mentale : 3 branches et 9 éléments.</figcaption></figure>
+    </div>
+    </aside>
+    <p class="muted" style="font-size:.9rem">À essayer : ouvrir le cours (bouton « Lire le cours »), copier son résumé, lancer le quiz ou la carte mentale depuis l’onglet Cours.</p>
+
+    <h3>Étape 8 — Le Salon de la promo</h3>
+    <p>Léa a publié une présentation de son projet, l’a modifiée après coup, puis l’a « aimée ». Côté Mr Brad, la publication a reçu une réaction et un commentaire :</p>
+    <figure><img src="img/14-salon.webp" loading="lazy" alt="Salon de la promo avec le fil de discussion général, les réactions et les commentaires"><figcaption>Le Salon #promo-générale : messages, réactions emoji, commentaires et règles du salon.</figcaption></figure>
+
+    <h3>Étape 9 — Les groupes</h3>
+    <p>Léa a créé le groupe « Révisions JavaScript — L2 » (propriétaire, membres), avec le salon de départ #général puis un second salon #astuces.</p>
+    <figure><img src="img/15-groupes.webp" loading="lazy" alt="Groupe Révisions JavaScript — L2 avec les salons général et astuces"><figcaption>Le groupe créé : description, salons textuels, membres, suppression réservée au propriétaire.</figcaption></figure>
+
+    <h3>Étape 10 — Le chat privé, avec une vraie réponse</h3>
+    <p>Léa a ouvert une discussion privée avec le compte découverte Mr Brad et lui a demandé un retour. Connecté de son côté, Mr Brad a testé le calcul et répondu (13,94 / 20 avec les matières d’exemple, plus deux idées : ECTS par UE et impression du relevé). Léa a reçu la réponse, avec la pastille de message non lu.</p>
+    <figure><img src="img/16-chat.webp" loading="lazy" alt="Discussion privée entre Léa et Mr Brad avec la demande de retour de Léa et la réponse de Mr Brad"><figcaption>Le chat privé : la demande de Léa, la réponse de Mr Brad, et la liste des discussions à gauche.</figcaption></figure>
+
+    <h3>Étape 11 — La bibliothèque de modèles</h3>
+    <p>Plus de 4 200 modèles avec leur code complet. Léa a mis « Portfolio Minimal · Clair » en favori, copié son code complet, puis généré une variante inédite enregistrée dans ses modèles personnels.</p>
+    <figure><img src="img/17-modeles.webp" loading="lazy" alt="Fiche d’un modèle de portfolio avec l’aperçu, le bouton Copier le code, Télécharger .html et Variante inédite"><figcaption>Un modèle ouvert : aperçu, code complet, téléchargement .html, favori et variante.</figcaption></figure>
+
+    <h3>Étape 12 — L’agenda : emploi du temps et tâches</h3>
+    <p>Deux créneaux et trois tâches ont été ajoutés, puis une tâche a été cochée. Le minuteur Pomodoro est aussi présent sur l’accueil.</p>
+    <div class="twocol">
+      <figure><img src="img/18-agenda.webp" loading="lazy" alt="Agenda : emploi du temps de la semaine avec deux créneaux le lundi et le mercredi"><figcaption>L’emploi du temps de la semaine.</figcaption></figure>
+      <figure><img src="img/19-taches.webp" loading="lazy" alt="Liste de tâches avec trois tâches dont une terminée"><figcaption>La liste de tâches avec échéances.</figcaption></figure>
+    </div>
+
+    <h3>Étape 13 — Les notifications</h3>
+    <p>La cloche signale les nouveautés de la promo et ce qui touche les publications de Léa : commentaire de Mr Brad, message privé, nouveau fork.</p>
+    <figure><img src="img/20-notifications.webp" loading="lazy" alt="Panneau de notifications avec les nouveautés et les rappels"><figcaption>Le panneau de notifications : les 3 dernières sont marquées « NOUVEAU ».</figcaption></figure>
+
+    <h3>Étape 14 — Profil, données et sécurité</h3>
+    <p>Le profil public affiche le nom, le niveau, la présentation, les compétences et les projets. L’onglet <b>Mes données</b> exporte ou restaure la sauvegarde du compte connecté ; l’onglet <b>Sécurité</b> permet de changer d’e-mail, de mot de passe, de se déconnecter ou de supprimer le compte.</p>
+    <div class="twocol">
+      <figure><img src="img/21-profil.webp" loading="lazy" alt="Portfolio public de Léa Martin avec sa présentation, ses compétences et son projet"><figcaption>Le portfolio public de Léa.</figcaption></figure>
+      <figure><img src="img/22-donnees.webp" loading="lazy" alt="Onglet Mes données avec les boutons Télécharger ma sauvegarde et Restaurer une sauvegarde"><figcaption>Mes données : la sauvegarde exportée mesure 19 Ko.</figcaption></figure>
+    </div>
+    <figure style="max-width:640px"><img src="img/23-securite.webp" loading="lazy" alt="Onglet Sécurité : changer d’e-mail, modifier le mot de passe, supprimer le compte"><figcaption>L’onglet Sécurité : e-mail, mot de passe, suppression du compte.</figcaption></figure>
+
+    <h3>Étape 15 — Le mode d’emploi et la vidéo</h3>
+    <p>Accessible par le bouton <b>?</b> ou la touche <code>?</code> : un guide illustré en 8 étapes, avec renvoi vers la vidéo explicative intégrée. Les aides contextuelles proposent aussi des actions concrètes.</p>
+    <figure><img src="img/24-mode-emploi.webp" loading="lazy" alt="Fenêtre Comment utiliser LaboPromo, mode d’emploi illustré en 8 étapes"><figcaption>Le mode d’emploi en 8 étapes.</figcaption></figure>
+
+    <h3>Étape 16 — Les pages légales</h3>
+    <p>Mentions légales, confidentialité, cookies et CGU sont accessibles depuis le pied de page et depuis l’écran de connexion : éditeur particulier non professionnel (LCEN), hébergeurs GitHub Pages et Freebuff, données locales.</p>
+    <figure><img src="img/25-mentions-legales.webp" loading="lazy" alt="Page Informations légales, onglet Mentions légales"><figcaption>Les informations légales du site.</figcaption></figure>
+  </section>
+
+  <section id="limites">
+    <h2>5. Limites et remarques honnêtes</h2>
+    <div class="card">
+      <ul class="tight" style="margin-top:0">
+        <li><b>Tout est local.</b> LaboPromo n’a pas de serveur : la démo vit dans le navigateur de l’appareil. Deux personnes sur deux appareils différents ne voient pas les contenus l’une de l’autre. Le compte de test et le compte découverte Mr Brad sont sur le même appareil, c’est ce qui permet le chat et les commentaires croisés.</li>
+        <li><b>La sauvegarde ne contient que le compte de Léa</b> (profil, projet, retours le concernant, messages, idées, cours, agenda, favoris, variante de modèle). Le fork réalisé par Mr Brad appartient à Mr Brad : il n’est pas dans le fichier, mais le projet de Léa indique bien « Forker · 1 ».</li>
+        <li><b>Photos, documents et vocaux</b> restent dans le stockage du navigateur et ne sont pas inclus dans la sauvegarde (c’est aussi ce que dit l’application). Ils n’ont pas été testés dans cette démo.</li>
+        <li><b>Le fonctionnement hors ligne réel</b> (service worker) n’a pas été retesté dans cette démo.</li>
+        <li><b>Le projet d’exemple</b> MoyenneFacile est volontairement simple : il illustre la fiche projet et le code partagé, il ne constitue pas une application complète de gestion de scolarité.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>LaboPromo</b> — démo créée avec le compte de test Léa Martin. Site principal : <a href="https://brunoheller260-gif.github.io/labopromo/">brunoheller260-gif.github.io/labopromo</a> · Secours : <a href="https://labopromo-rlzo8t.freebuff.site/">labopromo-rlzo8t.freebuff.site</a> · <a href="../index.html">Retour à l’application</a></p>
+    <p>Fichiers de la démo : <a href="exemple-moyennefacile.html">exemple-moyennefacile.html</a> · <a href="demo-labopromo-sauvegarde.json" download>demo-labopromo-sauvegarde.json</a>. Données stockées dans le navigateur uniquement.</p>
+  </div>
+</footer>
+
+</body>
+</html>
