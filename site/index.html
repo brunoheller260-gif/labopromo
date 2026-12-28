@@ -4134,7 +4134,7 @@ function nextClassToday(){const now=new Date(),idx=edtDayIndex(now),hm=String(no
 function edtSlotHTML(e){const c=edtColor(e.color);return `<div class="edt-slot" style="--sc:${c.bg};--si:${c.ink}"><div class="edt-time">${icon('clock',11)} ${esc(e.start)} – ${esc(e.end)}</div><b>${esc(e.title)}</b>${e.room?`<span class="edt-room">${esc(e.room)}</span>`:''}<div class="row" style="gap:4px;margin-top:4px"><button class="edt-btn" type="button" data-action="edit-edt" data-id="${esc(e.id)}" aria-label="Modifier ${esc(e.title)}" title="Modifier">${icon('edit',11)}</button><button class="edt-btn danger" type="button" data-action="delete-edt" data-id="${esc(e.id)}" aria-label="Supprimer ${esc(e.title)}" title="Supprimer">${icon('trash',11)}</button></div></div>`}
 function edtMainHTML(){
  const list=mySchedule(),today=edtDayIndex();
- if(!list.length)return `<div class="empty">${icon('calendar',28)}<strong>Ton emploi du temps est vide.</strong><span>Ajoute tes cours de la semaine : jour, horaires, matière et salle.</span><button class="btn btn-dark" type="button" data-action="open-edt-form">${icon('plus',15)} Ajouter un créneau</button></div>`;
+ if(!list.length)return `<div class="empty">${icon('calendar',28)}<strong>Ton emploi du temps est vide.</strong><span>Ajoute tes cours de la semaine (jour, horaires, matière et salle) ou importe directement ton emploi du temps.</span><div class="row wrap" style="justify-content:center"><button class="btn btn-dark" type="button" data-action="open-edt-form">${icon('plus',15)} Ajouter un créneau</button><button class="btn btn-line" type="button" data-action="import-agenda">${icon('upload',15)} Importer un emploi du temps</button></div></div>`;
  const next=nextClassToday();
  return `${next?`<div class="edt-next">${icon('calendar',16)}<div><b>Prochain cours aujourd'hui : ${esc(next.title)}</b><span>${esc(next.start)} – ${esc(next.end)}${next.room?' · '+esc(next.room):''}</span></div></div>`:''}<div class="edt-scroll"><div class="edt-grid">${EDT_DAYS.map((d,i)=>{const slots=list.filter(e=>Number(e.day)===i).sort((a,b)=>a.start.localeCompare(b.start));return `<div class="edt-col ${i===today?'today':''}"><div class="edt-day"><span>${d}</span><small>${slots.length} cours</small></div>${slots.map(edtSlotHTML).join('')||'<div class="edt-empty">Libre</div>'}</div>`}).join('')}</div></div>`;
 }
@@ -4160,9 +4160,9 @@ function todoMainHTML(){
 function renderAgenda(){
  const el=$('#page-agenda');if(!el||!state.currentUser)return;
  const tab=state.agendaTab==='todo'?'todo':'edt',open=myTodos().filter(t=>!t.done).length;
- el.innerHTML=`<div class="page-head"><div><div class="eyebrow">Organisation</div><h1>Agenda.</h1><p>Ton emploi du temps de la semaine et ta liste de tâches, enregistrés sur cet appareil. Ces informations restent personnelles : personne d'autre ne les voit.</p></div><div class="row wrap"><button class="btn btn-dark" type="button" data-action="open-edt-form">${icon('plus',16)} Ajouter un créneau</button><button class="btn btn-line" type="button" data-action="export-agenda">${icon('download',15)} Exporter mon agenda</button><button class="btn btn-line" type="button" data-action="import-agenda">${icon('upload',15)} Importer un agenda</button></div></div>
+ el.innerHTML=`<div class="page-head"><div><div class="eyebrow">Organisation</div><h1>Agenda.</h1><p>Ton emploi du temps de la semaine et ta liste de tâches, enregistrés sur cet appareil. Ces informations restent personnelles : personne d'autre ne les voit.</p></div><div class="row wrap"><button class="btn btn-dark" type="button" data-action="open-edt-form">${icon('plus',16)} Ajouter un créneau</button><button class="btn btn-line" type="button" data-action="export-agenda">${icon('download',15)} Exporter mon agenda</button><button class="btn btn-line" type="button" data-action="import-agenda">${icon('upload',15)} Importer un emploi du temps</button></div></div>
  <div class="profile-tabs" role="tablist" aria-label="Emploi du temps ou tâches"><button class="ptab ${tab==='edt'?'active':''}" type="button" role="tab" aria-selected="${tab==='edt'}" data-action="agenda-tab" data-tab="edt">${icon('calendar',15)} Emploi du temps <span class="seg-count">${mySchedule().length}</span></button><button class="ptab ${tab==='todo'?'active':''}" type="button" role="tab" aria-selected="${tab==='todo'}" data-action="agenda-tab" data-tab="todo">${icon('check',15)} À faire <span class="seg-count">${open}</span></button></div>
- <div class="card agenda-card">${tab==='todo'?todoMainHTML():edtMainHTML()}<div class="form-note" style="margin-top:12px">${icon('calendar',14)} <b>Exporter :</b> télécharge un fichier .ics (créneaux répétés chaque semaine + tâches avec échéance) à ouvrir dans ton téléphone, Google Agenda ou Outlook. <b>Importer :</b> ajoute dans ton emploi du temps les cours d'un fichier .ics (ENT, agenda du téléphone…). Tes données restent sur cet appareil.</div></div>`;
+ <div class="card agenda-card">${tab==='todo'?todoMainHTML():edtMainHTML()}<div class="form-note" style="margin-top:12px">${icon('calendar',14)} <b>Exporter :</b> télécharge un fichier .ics (créneaux répétés chaque semaine + tâches avec échéance) à ouvrir dans ton téléphone, Google Agenda ou Outlook. <b>Importer :</b> ajoute tes cours depuis un fichier .ics (ENT, téléphone, Google Agenda) ou un tableau CSV/.txt collé (jour ; début ; fin ; matière ; salle). Tes données restent sur cet appareil.</div></div>`;
 }
 function addTodoQuick(form){const u=state.currentUser;if(!u)return;const inp=form.querySelector('#todoText'),text=(inp&&inp.value||'').trim(),due=(form.querySelector('#todoDue')&&form.querySelector('#todoDue').value||'').trim();if(text.length<2){toast('Écris une tâche un peu plus longue.','err');if(inp)inp.focus();return}state.todos.push({id:uid('td'),ownerId:u.id,text:text.slice(0,160),due:/^\d{4}-\d{2}-\d{2}$/.test(due)?due:'',done:false,doneAt:null,createdAt:Date.now()});savePart('todos');toast('Tâche ajoutée.');renderAgenda();requestAnimationFrame(()=>{const i=$('#todoText');if(i)i.focus()})}
 function toggleTodo(id){const t=state.todos.find(x=>x.id===id&&x.ownerId===state.currentUser.id);if(!t)return;t.done=!t.done;t.doneAt=t.done?Date.now():null;savePart('todos');if(t.done)toast('Tâche terminée. Bravo !');renderAgenda()}
@@ -4548,6 +4548,78 @@ function exportAgendaICS(){
  downloadTextFile('labopromo-agenda.ics',L.join('\r\n')+'\r\n','text/calendar;charset=utf-8');
  toast('Agenda exporté : ouvre labopromo-agenda.ics dans ton téléphone, Google Agenda ou Outlook. Les créneaux se répètent chaque semaine.','info');
 }
+/* ---- Import d’un emploi du temps : .ics, .csv, .txt ou texte collé ---- */
+function ttDayIndex(raw){
+ const t=String(raw||'').toLowerCase().replace(/[^a-z0-9.]/g,'').replace(/\.$/,'');if(!t)return -1;
+ if(/^(lun|lundi|mo|mon|monday)$/.test(t))return 0;
+ if(/^(mar|mardi|tu|tue|tuesday)$/.test(t))return 1;
+ if(/^(mer|mercredi|we|wed|wednesday)$/.test(t))return 2;
+ if(/^(jeu|jeudi|th|thu|thursday)$/.test(t))return 3;
+ if(/^(ven|vendredi|fr|fri|friday)$/.test(t))return 4;
+ if(/^(sam|samedi|sa|sat|saturday)$/.test(t))return 5;
+ if(/^(dim|dimanche|su|sun|sunday)$/.test(t))return 6;
+ return -1;
+}
+function ttTimes(cell){
+ const c=String(cell||'').trim();if(!/\d/.test(c))return [];
+ if(!/^[\d\s:hH\-–—àa]+$/.test(c))return [];
+ const out=[],re=/(\d{1,2})\s*(?:[h:]\s*(\d{2})?)?/g;let m;
+ while((m=re.exec(c))){const h=+m[1];if(h>23)continue;const mi=m[2]?+m[2]:0;if(mi>59)continue;out.push(icsPad(h)+':'+icsPad(mi))}
+ return out;
+}
+function ttAddMinutes(hm,min){const p=hm.split(':').map(Number),t=(p[0]*60+p[1]+min)%1440;return icsPad(Math.floor(t/60))+':'+icsPad(t%60)}
+function parseTimetableLine(line){
+ const raw=String(line||'').trim().replace(/^[\-•*]\s*/,'');if(!raw)return null;
+ let cells=raw.includes(';')?raw.split(';'):raw.includes('\t')?raw.split('\t'):raw.includes('|')?raw.split('|'):raw.includes(',')?raw.split(','):raw.split(/\s{2,}/);
+ cells=cells.map(c=>c.trim().replace(/^"|"$/g,'').trim()).filter(Boolean);
+ let day=-1,times=[],used=new Set();
+ cells.forEach((c,i)=>{if(day<0){const d=ttDayIndex(c);if(d>=0){day=d;used.add(i);return}}const ts=ttTimes(c);if(ts.length){times.push(...ts);used.add(i)}});
+ let rest=cells.filter((c,i)=>!used.has(i));
+ if(day<0||!times.length){
+  const m=/(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lun|mar|mer|jeu|ven|sam|dim)\.?\s+(\d{1,2}\s*[h:]\s*\d{0,2}(?:\s*[-–à]\s*\d{1,2}\s*[h:]\s*\d{0,2})?)\s+(.+)/i.exec(raw);
+  if(!m)return null;
+  day=ttDayIndex(m[1]);const ts=ttTimes(m[2].replace(/[à]/g,'-'));if(day<0||!ts.length)return null;
+  const t=m[3].replace(/\s+/g,' ').trim();if(t.length<2)return null;
+  cells=[String(day),ts[0],ts[1]||'',t];times=ts.slice();rest=[t];
+ }
+ const title=String(rest[0]||'').replace(/\s+/g,' ').trim().slice(0,60);if(title.length<2)return null;
+ const room=String(rest[1]||'').replace(/\s+/g,' ').trim().slice(0,30);
+ let start=times[0],end=times[1]||ttAddMinutes(start,90);if(end<=start)end=ttAddMinutes(start,90);if(end<=start)end='23:59';
+ return {day,start,end,title,room};
+}
+function importTimetableText(text){
+ const src=String(text||'').replace(/\r\n/g,'\n');
+ if(/BEGIN:VCALENDAR/i.test(src)&&/BEGIN:VEVENT/i.test(src)){importAgendaText(src);return}
+ const u=state.currentUser;if(!u)return;if(!src.trim()){toast('Le contenu à importer est vide.','err');return}
+ let added=0,skip=0,conflicts=0,bad=0;
+ src.split(/\n+/).forEach(line=>{
+  const t=line.trim();if(!t)return;
+  if(/^(jour|day|date|matin|après-midi)\b/i.test(t)&&!/\d/.test(t))return;
+  const p=parseTimetableLine(t);
+  if(!p){bad++;return}
+  if(mySchedule().some(x=>Number(x.day)===p.day&&x.start===p.start&&x.title===p.title)){skip++;return}
+  if(mySchedule().some(x=>Number(x.day)===p.day&&p.start<x.end&&p.end>x.start)){conflicts++;return}
+  state.schedule.push({id:uid('edt'),ownerId:u.id,title:p.title,day:p.day,start:p.start,end:p.end,room:p.room,color:clamp(added%EDT_COLORS.length,0,EDT_COLORS.length-1),createdAt:Date.now()});
+  added++;
+ });
+ if(added)savePart('schedule');
+ const parts=[];if(added)parts.push(added>1?added+' créneaux ajoutés':added+' créneau ajouté');
+ if(parts.length)toast('Emploi du temps importé : '+parts.join(' et ')+'.'+(conflicts?' '+conflicts+' ligne'+(conflicts>1?'s':'')+' ignorée'+(conflicts>1?'s':'')+' (créneau déjà occupé).':'')+(bad?' '+bad+' ligne'+(bad>1?'s':'')+' non comprise'+(bad>1?'s':'')+'.':''),'info');
+ else toast('Rien de nouveau à importer'+(conflicts?' : '+conflicts+' créneau'+(conflicts>1?'x':'')+' déjà occupé'+(conflicts>1?'s':''):skip?' : déjà présents':'')+(bad?' · '+bad+' ligne'+(bad>1?'s':'')+' non comprise'+(bad>1?'s':'')+' (vérifie le format)':''),'info');
+ renderAgenda();
+}
+function openAgendaImport(){
+ const u=state.currentUser;if(!u)return;
+ const html=`<div class="modal-head"><h2>Importer un emploi du temps</h2><p>Ajoute tes cours d'un coup dans l'agenda : fichier .ics de l'ENT ou du téléphone, tableau CSV ou texte collé.</p></div><div class="modal-body"><form id="impForm" class="auth-form" novalidate><div class="form-error" id="impErr" role="alert"></div>
+ <div class="field"><label for="impFile">Fichier (.ics, .csv, .txt, .tsv)</label><input class="input" id="impFile" type="file" accept=".ics,.csv,.txt,.tsv,text/calendar,text/csv,text/plain"><span class="hint">Excel : « Enregistrer sous » puis choisis CSV. PDF ou image : recopie les cours dans le cadre ci-dessous.</span></div>
+ <div class="field"><label for="impText">Ou colle ton emploi du temps ici <span class="req">*</span></label><textarea class="textarea" id="impText" rows="8" placeholder="Lundi ; 08:00 ; 10:00 ; Algorithmique ; B12&#10;Mardi ; 14:00 ; 16:00 ; SQL ; Info 2&#10;ou : Lundi 8h-10h Algorithmique B12"></textarea><span class="hint">Une ligne par cours : <b>Jour ; Début ; Fin ; Matière ; Salle</b> (la salle est facultative). Les séparateurs ; , tabulation ou | sont acceptés. Un fichier .ics est reconnu automatiquement.</span></div>
+ <div class="modal-foot"><button class="btn btn-soft" type="button" data-action="close-modal">Annuler</button><button class="btn btn-dark" type="submit">Importer dans mon agenda</button></div></form></div>`;
+ openModal({html,size:'lg',label:'Importer un emploi du temps',onMount(modal){
+  const form=$('#impForm',modal),err=$('#impErr',modal),fileEl=$('#impFile',modal),textEl=$('#impText',modal);
+  fileEl.addEventListener('change',()=>{const f=fileEl.files&&fileEl.files[0];if(!f)return;if(f.size>2*1024*1024){toast('Fichier trop lourd (2 Mo maximum).','err');fileEl.value='';return}const r=new FileReader();r.onload=()=>{const txt=String(r.result||'').slice(0,500000);textEl.value=txt;toast('Fichier lu : '+f.name+'. Vérifie le contenu puis clique sur « Importer dans mon agenda ».')};r.onerror=()=>toast('Lecture du fichier impossible.','err');r.readAsText(f);});
+  form.addEventListener('submit',e=>{e.preventDefault();err.classList.remove('show');const txt=textEl.value.trim();if(!txt){err.textContent='Choisis un fichier ou colle ton emploi du temps avant d’importer.';err.classList.add('show');textEl.focus();return}closeModal(true);importTimetableText(txt);});
+ }});
+}
 function importAgendaText(text){
  const src=String(text||'').replace(/\r\n/g,'\n');
  if(!/BEGIN:VCALENDAR/i.test(src)||!/BEGIN:VEVENT/i.test(src)){toast('Ce fichier n’est pas un agenda .ics lisible.','err');return}
@@ -4817,7 +4889,7 @@ const ACTIONS={
  'open-notifications':()=>openNotifications(),
  'agenda-tab':el=>{state.agendaTab=el.dataset.tab==='todo'?'todo':'edt';renderAgenda()},
  'export-agenda':()=>exportAgendaICS(),
- 'import-agenda':()=>{const inp=$('#hiddenAgenda');if(inp){inp.value='';inp.click()}},
+ 'import-agenda':()=>openAgendaImport(),
  'notebook-import':()=>openNotebookImport(),
  'notebook-regen':el=>openNotebookImport(el.dataset.id),
  'notif-go':el=>notifGo(el.dataset.target),

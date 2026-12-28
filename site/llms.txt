@@ -15,7 +15,7 @@
 - Crash-Test éthique : retours argumentés sur les projets ouverts aux tests.
 - Cours et révisions : carnet de cours (import d’un texte ou d’un fichier, puis résumé, parties, flashcards, quiz et carte mentale générés sur l’appareil), cours, flashcards, quiz, cartes mentales.
 - Modèles : bibliothèque de 8 familles (emploi, communication, réseaux sociaux, études, organisation, événements, identité, web) et 67 types de modèles réutilisables à des fins pédagogiques, avec code HTML/CSS/JS complet.
-- Agenda : emploi du temps hebdomadaire et liste de tâches avec échéances, export et import au format .ics.
+- Agenda : emploi du temps hebdomadaire et liste de tâches avec échéances ; export .ics (téléphone, Google Agenda, Outlook) et import d’un emploi du temps en .ics, CSV ou texte (jour ; début ; fin ; matière ; salle).
 - Salon, groupes et chat privé, avec réactions et modification de ses propres messages.
 - Notifications : nouveautés de la communauté et rappels (cours, tâches, inactivité).
 
