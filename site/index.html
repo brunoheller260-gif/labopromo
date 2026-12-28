@@ -942,8 +942,8 @@ body[data-page="legal"] .search-wrap,body[data-page="legal"] .project-filters{di
 @media(max-width:650px){.sec-grid{grid-template-columns:1fr}.pf-public-projects{grid-template-columns:1fr}.pf-hero{padding:19px;gap:14px}.pf-hero .pf-ava{width:72px;height:72px;font-size:23px}.profile-tabs .ptab{flex:none;padding:9px 11px}}
 
 /* ============ 13. AUTHENTIFICATION ============ */
-.auth-screen{position:fixed;inset:0;z-index:900;background:var(--bg);overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:18px}
-.auth-shell{width:min(100%,1020px);display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:stretch}
+.auth-screen{position:fixed;inset:0;z-index:900;background:var(--bg);overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:18px}
+.auth-shell{width:min(100%,1020px);display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:stretch;margin:auto 0}
 .auth-art{background:#1A1A1A;color:#F7F4EC;border-radius:30px;padding:28px;position:relative;overflow:hidden;min-height:590px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
 .auth-art::after{content:"";position:absolute;width:310px;height:310px;border-radius:50%;background:var(--accent);right:-130px;top:-140px}
 .auth-art>*{position:relative;z-index:1}
@@ -951,9 +951,9 @@ body[data-page="legal"] .search-wrap,body[data-page="legal"] .project-filters{di
 .auth-art h2{font-size:clamp(34px,4.2vw,56px);line-height:.92;letter-spacing:-.06em;font-weight:900}
 .auth-art h2 span{color:var(--accent)}
 .auth-art p{color:rgba(255,255,255,.66);font-size:13.5px;max-width:420px;margin-top:11px}
-.auth-art .auth-mini{display:grid;grid-template-columns:1.1fr .9fr;gap:9px;margin-top:20px;align-items:start}
-.auth-art .tpl-cover.similar{aspect-ratio:1/1.2}
-.auth-art .tpl-cover.similar:last-child{aspect-ratio:1/1.45}
+.auth-art .auth-shot{margin:20px 0 0}
+.auth-art .auth-shot img{display:block;width:100%;height:auto;max-height:252px;object-fit:cover;object-position:top center;border-radius:18px;border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 40px rgba(0,0,0,.38);background:#F7F4EC}
+.auth-art .auth-shot figcaption{margin-top:8px;font-size:11px;line-height:1.35;color:rgba(255,255,255,.58);font-weight:650}
 .auth-art .auth-feats{display:flex;gap:7px;flex-wrap:wrap}
 .auth-art .auth-feats .chip{background:rgba(255,255,255,.1);color:#fff}
 .auth-card{background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
@@ -967,7 +967,7 @@ body[data-page="legal"] .search-wrap,body[data-page="legal"] .project-filters{di
 .auth-demo .grow b{display:block;font-size:13px}.auth-demo .grow small{font-size:10.5px;opacity:.7;display:block;line-height:1.3}
 .auth-foot{font-size:11px;color:var(--muted);text-align:center;line-height:1.45}
 .link-btn{border:0;background:transparent;color:var(--ink);font-weight:750;text-decoration:underline;text-underline-offset:3px;padding:0;font-size:inherit}
-@media(max-width:820px){.auth-shell{grid-template-columns:1fr;max-width:480px}.auth-art{display:none}.auth-card{padding:22px;border-radius:26px}.auth-screen{padding:12px;align-items:flex-start;padding-top:26px}}
+@media(max-width:820px){.auth-shell{grid-template-columns:1fr;max-width:480px;margin:0}.auth-art{display:none}.auth-card{padding:22px;border-radius:26px}.auth-screen{padding:12px;align-items:flex-start;padding-top:26px}}
 
 /* ============ 14. NOTIFICATIONS, DIVERS, MOUVEMENT ============ */
 .toasts{position:fixed;z-index:1400;right:14px;left:14px;bottom:96px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
@@ -1392,7 +1392,10 @@ body[data-page="cours"] .project-filters,body[data-page="cours"] .search-wrap{di
         <div class="eyebrow" style="color:rgba(255,255,255,.5)">La promo qui construit, teste et partage</div>
         <h2>Ton projet mérite<br>mieux qu'un <span>dossier perdu.</span></h2>
         <p>Publie, teste, critique et repars avec du code. Un espace commun pour la promo, des modèles prêts à adapter et un laboratoire de Crash-Test éthique.</p>
-        <div id="authMinis" class="auth-mini" aria-hidden="true"></div>
+        <figure class="auth-shot">
+          <img src="apercu-accueil.webp" width="960" height="679" loading="lazy" decoding="async" alt="Aperçu de l’accueil de LaboPromo avec le compte découverte : projets de la promo, agenda de la semaine, raccourcis par domaine et défis en cours.">
+          <figcaption>Aperçu réel de l’accueil, avec le compte découverte.</figcaption>
+        </figure>
       </div>
       <div class="auth-feats">
         <span class="chip" id="authCountChip">4 200 modèles</span><span class="chip">Crash-Test éthique</span><span class="chip">Salon de promo</span>
@@ -4574,7 +4577,6 @@ async function boot(){
  loadState();ensureCourseSeed();ensureGroupSeed();
  try{migrateDemoPersona()}catch(e){console.warn('Migration compte invité',e)}
  const countChip=$('#authCountChip');if(countChip)countChip.textContent=BASE_TOTAL.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+' modèles';
- const minis=$('#authMinis');if(minis){const picks=[GENERATED[5],GENERATED[448]];minis.innerHTML=picks.map(t=>templateCoverHTML(t,'similar')).join('')}
  if(state.currentUser){hideAuthScreen();state.page='home';renderShell();setPage('home');presenceStart();setupTplObserver();if(typeof maybeNudge==='function')setTimeout(()=>maybeNudge(),2600);if(!state.meta.guideSeen)setTimeout(()=>{if(state.currentUser&&$('#modalRoot').classList.contains('hidden')&&$('#confirmRoot').classList.contains('hidden'))openGuide(0)},1000)}
  else{showAuthScreen(state.accounts.some(a=>a.id!=='u_demo')?'login':'register')}
 }

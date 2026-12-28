@@ -1,8 +1,8 @@
 /* LaboPromo — service worker : application disponible hors ligne (coque + icônes).
    Stratégie : réseau d'abord pour la page, cache d'abord pour les ressources de la coque.
    La vidéo et les fichiers importés ne passent pas par le cache. */
-const CACHE = 'labopromo-v24';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE = 'labopromo-v25';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './apercu-accueil.webp'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
