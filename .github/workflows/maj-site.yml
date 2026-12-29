@@ -14,7 +14,7 @@ jobs:
       - name: Recuperer le site publie
         run: |
           set -euo pipefail
-          curl -fsSL "https://labopromo-rlzo8t.freebuff.site/index.html" -o site/index.html.tmp
+          curl -fsSL "https://labopromo-rlzo8t.freebuff.site/" -o site/index.html.tmp
           mv site/index.html.tmp site/index.html
           curl -fsSL "https://labopromo-rlzo8t.freebuff.site/sw.js" -o site/sw.js
           curl -fsSL "https://labopromo-rlzo8t.freebuff.site/llms.txt" -o site/llms.txt
