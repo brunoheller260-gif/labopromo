@@ -4162,7 +4162,7 @@ function renderAgenda(){
  const tab=state.agendaTab==='todo'?'todo':'edt',open=myTodos().filter(t=>!t.done).length;
  el.innerHTML=`<div class="page-head"><div><div class="eyebrow">Organisation</div><h1>Agenda.</h1><p>Ton emploi du temps de la semaine et ta liste de tâches, enregistrés sur cet appareil. Ces informations restent personnelles : personne d'autre ne les voit.</p></div><div class="row wrap"><button class="btn btn-dark" type="button" data-action="open-edt-form">${icon('plus',16)} Ajouter un créneau</button><button class="btn btn-line" type="button" data-action="export-agenda">${icon('download',15)} Exporter mon agenda</button><button class="btn btn-line" type="button" data-action="import-agenda">${icon('upload',15)} Importer un emploi du temps</button></div></div>
  <div class="profile-tabs" role="tablist" aria-label="Emploi du temps ou tâches"><button class="ptab ${tab==='edt'?'active':''}" type="button" role="tab" aria-selected="${tab==='edt'}" data-action="agenda-tab" data-tab="edt">${icon('calendar',15)} Emploi du temps <span class="seg-count">${mySchedule().length}</span></button><button class="ptab ${tab==='todo'?'active':''}" type="button" role="tab" aria-selected="${tab==='todo'}" data-action="agenda-tab" data-tab="todo">${icon('check',15)} À faire <span class="seg-count">${open}</span></button></div>
- <div class="card agenda-card">${tab==='todo'?todoMainHTML():edtMainHTML()}<div class="form-note" style="margin-top:12px">${icon('calendar',14)} <b>Exporter :</b> télécharge un fichier .ics (créneaux répétés chaque semaine + tâches avec échéance) à ouvrir dans ton téléphone, Google Agenda ou Outlook. <b>Importer :</b> ajoute tes cours depuis un fichier .ics (ENT, téléphone, Google Agenda) ou un tableau CSV/.txt collé (jour ; début ; fin ; matière ; salle). Tes données restent sur cet appareil.</div></div>`;
+ <div class="card agenda-card">${tab==='todo'?todoMainHTML():edtMainHTML()}<div class="form-note" style="margin-top:12px">${icon('calendar',14)} <b>Exporter :</b> télécharge un fichier .ics (créneaux répétés chaque semaine + tâches avec échéance) à ouvrir dans ton téléphone, Google Agenda ou Outlook. <b>Importer :</b> ajoute tes cours depuis le PDF d'emploi du temps de l'ENT, un fichier .ics (téléphone, Google Agenda) ou un tableau CSV/.txt collé (jour ; début ; fin ; matière ; salle). Tes données restent sur cet appareil.</div></div>`;
 }
 function addTodoQuick(form){const u=state.currentUser;if(!u)return;const inp=form.querySelector('#todoText'),text=(inp&&inp.value||'').trim(),due=(form.querySelector('#todoDue')&&form.querySelector('#todoDue').value||'').trim();if(text.length<2){toast('Écris une tâche un peu plus longue.','err');if(inp)inp.focus();return}state.todos.push({id:uid('td'),ownerId:u.id,text:text.slice(0,160),due:/^\d{4}-\d{2}-\d{2}$/.test(due)?due:'',done:false,doneAt:null,createdAt:Date.now()});savePart('todos');toast('Tâche ajoutée.');renderAgenda();requestAnimationFrame(()=>{const i=$('#todoText');if(i)i.focus()})}
 function toggleTodo(id){const t=state.todos.find(x=>x.id===id&&x.ownerId===state.currentUser.id);if(!t)return;t.done=!t.done;t.doneAt=t.done?Date.now():null;savePart('todos');if(t.done)toast('Tâche terminée. Bravo !');renderAgenda()}
@@ -4610,13 +4610,27 @@ function importTimetableText(text){
 }
 function openAgendaImport(){
  const u=state.currentUser;if(!u)return;
- const html=`<div class="modal-head"><h2>Importer un emploi du temps</h2><p>Ajoute tes cours d'un coup dans l'agenda : fichier .ics de l'ENT ou du téléphone, tableau CSV ou texte collé.</p></div><div class="modal-body"><form id="impForm" class="auth-form" novalidate><div class="form-error" id="impErr" role="alert"></div>
- <div class="field"><label for="impFile">Fichier (.ics, .csv, .txt, .tsv)</label><input class="input" id="impFile" type="file" accept=".ics,.csv,.txt,.tsv,text/calendar,text/csv,text/plain"><span class="hint">Excel : « Enregistrer sous » puis choisis CSV. PDF ou image : recopie les cours dans le cadre ci-dessous.</span></div>
- <div class="field"><label for="impText">Ou colle ton emploi du temps ici <span class="req">*</span></label><textarea class="textarea" id="impText" rows="8" placeholder="Lundi ; 08:00 ; 10:00 ; Algorithmique ; B12&#10;Mardi ; 14:00 ; 16:00 ; SQL ; Info 2&#10;ou : Lundi 8h-10h Algorithmique B12"></textarea><span class="hint">Une ligne par cours : <b>Jour ; Début ; Fin ; Matière ; Salle</b> (la salle est facultative). Les séparateurs ; , tabulation ou | sont acceptés. Un fichier .ics est reconnu automatiquement.</span></div>
+ const html=`<div class="modal-head"><h2>Importer un emploi du temps</h2><p>Ajoute tes cours d'un coup dans l'agenda : PDF d'emploi du temps de l'ENT, fichier .ics, tableau CSV ou texte collé.</p></div><div class="modal-body"><form id="impForm" class="auth-form" novalidate><div class="form-error" id="impErr" role="alert"></div>
+ <div class="field"><label for="impFile">Fichier (PDF, .ics, .csv, .txt, .tsv)</label><input class="input" id="impFile" type="file" accept=".pdf,.ics,.csv,.txt,.tsv,application/pdf,text/calendar,text/csv,text/plain"><span class="hint"><b>PDF d'emploi du temps de l'ENT</b> : les cours sont lus et placés dans le cadre ci-dessous. Excel : « Enregistrer sous » puis choisis CSV. Image ou PDF scanné : recopie les cours dans le cadre.</span></div>
+ <div class="field"><label for="impText">Ou colle ton emploi du temps ici <span class="req">*</span></label><textarea class="textarea" id="impText" rows="8" placeholder="Lundi ; 08:00 ; 10:00 ; Algorithmique ; B12&#10;Mardi ; 14:00 ; 16:00 ; SQL ; Info 2&#10;ou : Lundi 8h-10h Algorithmique B12"></textarea><span class="hint">Une ligne par cours : <b>Jour ; Début ; Fin ; Matière ; Salle</b> (la salle est facultative). Les séparateurs ; , tabulation ou | sont acceptés. Un fichier PDF ou .ics est reconnu automatiquement.</span></div>
  <div class="modal-foot"><button class="btn btn-soft" type="button" data-action="close-modal">Annuler</button><button class="btn btn-dark" type="submit">Importer dans mon agenda</button></div></form></div>`;
  openModal({html,size:'lg',label:'Importer un emploi du temps',onMount(modal){
   const form=$('#impForm',modal),err=$('#impErr',modal),fileEl=$('#impFile',modal),textEl=$('#impText',modal);
-  fileEl.addEventListener('change',()=>{const f=fileEl.files&&fileEl.files[0];if(!f)return;if(f.size>2*1024*1024){toast('Fichier trop lourd (2 Mo maximum).','err');fileEl.value='';return}const r=new FileReader();r.onload=()=>{const txt=String(r.result||'').slice(0,500000);textEl.value=txt;toast('Fichier lu : '+f.name+'. Vérifie le contenu puis clique sur « Importer dans mon agenda ».')};r.onerror=()=>toast('Lecture du fichier impossible.','err');r.readAsText(f);});
+  fileEl.addEventListener('change',async()=>{
+   const f=fileEl.files&&fileEl.files[0];if(!f)return;
+   if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
+    if(f.size>6*1024*1024){toast('PDF trop lourd (6 Mo maximum).','err');fileEl.value='';return}
+    err.classList.remove('show');toast('Lecture du PDF…','info');
+    try{
+     const res=await pdfTimetableToText(new Uint8Array(await f.arrayBuffer()));
+     if(res.count){textEl.value=res.lines;toast('PDF lu : '+res.count+(res.count>1?' cours trouvés':' cours trouvé')+'. Vérifie la liste puis clique sur « Importer dans mon agenda ».')}
+     else{textEl.value='';err.textContent='Aucun emploi du temps reconnu dans ce PDF.'+(res.raw?' Texte lu : « '+res.raw.slice(0,180)+'… »':' Ce PDF contient peut-être une image (scan) sans texte lisible.')+' Tu peux recopier les cours dans le cadre ci-dessous.';err.classList.add('show')}
+    }catch(ex){err.textContent='Lecture du PDF impossible sur cet appareil. Ouvre le PDF, copie le texte des cours et colle-le dans le cadre ci-dessous.';err.classList.add('show')}
+    fileEl.value='';return;
+   }
+   if(f.size>2*1024*1024){toast('Fichier trop lourd (2 Mo maximum).','err');fileEl.value='';return}
+   const r=new FileReader();r.onload=()=>{const txt=String(r.result||'').slice(0,500000);textEl.value=txt;toast('Fichier lu : '+f.name+'. Vérifie le contenu puis clique sur « Importer dans mon agenda ».')};r.onerror=()=>toast('Lecture du fichier impossible.','err');r.readAsText(f);
+  });
   form.addEventListener('submit',e=>{e.preventDefault();err.classList.remove('show');const txt=textEl.value.trim();if(!txt){err.textContent='Choisis un fichier ou colle ton emploi du temps avant d’importer.';err.classList.add('show');textEl.focus();return}closeModal(true);importTimetableText(txt);});
  }});
 }
@@ -4810,6 +4824,181 @@ function openNotebookImport(editId){
    openCourse(res.course.id);
   });
  }});
+}
+/* ---------- 22. IMPORT D’UN EMPLOI DU TEMPS PDF (lecture du texte du PDF dans le navigateur, sans service extérieur) ---------- */
+const PDF_CP1252={0x80:0x20AC,0x82:0x201A,0x83:0x0192,0x84:0x201E,0x85:0x2026,0x86:0x2020,0x87:0x2021,0x88:0x02C6,0x89:0x2030,0x8A:0x0160,0x8B:0x2039,0x8C:0x0152,0x8E:0x017D,0x91:0x2018,0x92:0x2019,0x93:0x201C,0x94:0x201D,0x95:0x2022,0x96:0x2013,0x97:0x2014,0x98:0x02DC,0x99:0x2122,0x9A:0x0161,0x9B:0x203A,0x9C:0x0153,0x9E:0x017E,0x9F:0x0178};
+function pdfDecodeText(s){let out='';for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);out+=String.fromCharCode(PDF_CP1252[c]||c)}return out}
+function pdfLatin1(u8){let s='';const CH=0x8000;for(let i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));return s}
+function pdfBytesFromLatin(s){const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
+function pdfPrintableRatio(s){if(!s.length)return 0;let ok=0;const n=Math.min(s.length,4000);for(let i=0;i<n;i++){const c=s.charCodeAt(i);if(c===9||c===10||c===13||(c>=32&&c<127)||c>=160)ok++}return ok/n}
+async function pdfInflate(u8){
+ if(typeof DecompressionStream==='undefined')throw new Error('Ce navigateur ne sait pas décompresser un PDF.');
+ for(const fmt of ['deflate','deflate-raw']){try{const ds=new DecompressionStream(fmt);const buf=await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer();return new Uint8Array(buf)}catch(e){}}
+ throw new Error('Décompression du PDF impossible.');
+}
+async function pdfContentStreams(u8){
+ const s=pdfLatin1(u8),out=[];let pos=0,guard=0;
+ while(guard++<4000){
+  const si=s.indexOf('stream',pos);if(si<0)break;
+  const oi=s.lastIndexOf('obj',si);const dict=s.slice(oi>=0&&si-oi<1200?oi:Math.max(0,si-400),si);
+  let ds=si+6;if(s[ds]==='\r')ds++;if(s[ds]==='\n')ds++;
+  const lm=/\/Length\s+(\d+)/.exec(dict);let end=lm?ds+(+lm[1]):-1;
+  if(end<0||end>s.length||!/^\s*endstream/.test(s.slice(end,end+24))){const e2=s.indexOf('endstream',ds);end=e2<0?s.length:e2}
+  const raw=s.slice(ds,end);pos=Math.max(end+9,si+7);
+  if(/\/DCTDecode|\/JPXDecode|\/CCITTFaxDecode|\/JBIG2Decode|\/Image\b|\/Subtype\s*\/Image/.test(dict))continue;
+  if(/\/FlateDecode/.test(dict)){
+   try{const dec=await pdfInflate(pdfBytesFromLatin(raw));const txt=pdfLatin1(dec);if(/\bBT\b/.test(txt)&&/\b(Tj|TJ)\b/.test(txt)&&pdfPrintableRatio(txt)>0.85)out.push(txt)}catch(e){}
+  }else if(/\bBT\b/.test(raw)&&/\b(Tj|TJ)\b/.test(raw)&&pdfPrintableRatio(raw)>0.85){out.push(raw)}
+ }
+ return out;
+}
+function pdfParseContent(str){
+ const items=[];let i=0;const n=str.length;
+ const mult=(m1,m2)=>[m1[0]*m2[0]+m1[1]*m2[2],m1[0]*m2[1]+m1[1]*m2[3],m1[2]*m2[0]+m1[3]*m2[2],m1[2]*m2[1]+m1[3]*m2[3],m1[4]*m2[0]+m1[5]*m2[2]+m2[4],m1[4]*m2[1]+m1[5]*m2[3]+m2[5]];
+ let ctm=[1,0,0,1,0,0];const ctmStack=[];let tm=[1,0,0,1,0,0],tlm=[1,0,0,1,0,0],leading=0,fontSize=10;
+ let ops=[],arr=null;
+ const isWs=c=>c===32||c===10||c===13||c===9||c===12||c===0;
+ const isDelim=c=>isWs(c)||c===40||c===41||c===60||c===62||c===91||c===93||c===123||c===125||c===47||c===37;
+ const emit=(txt)=>{
+  if(!txt)return;const x=tm[4]*ctm[0]+tm[5]*ctm[2]+ctm[4],y=tm[4]*ctm[1]+tm[5]*ctm[3]+ctm[5];
+  items.push({x,y,size:fontSize*Math.hypot(ctm[0],ctm[1])||fontSize,text:txt});
+ };
+ const applyOp=(op)=>{
+  const nums=ops.filter(o=>typeof o==='number');
+  if(op==='q')ctmStack.push(ctm.slice());
+  else if(op==='Q')ctm=ctmStack.pop()||[1,0,0,1,0,0];
+  else if(op==='cm'&&nums.length>=6){const m=nums.slice(-6);ctm=mult(m,ctm)}
+  else if(op==='BT'){tm=[1,0,0,1,0,0];tlm=[1,0,0,1,0,0]}
+  else if(op==='Tf'&&nums.length)fontSize=nums[nums.length-1];
+  else if(op==='Tm'&&nums.length>=6){tm=nums.slice(-6);tlm=tm.slice()}
+  else if(op==='Td'&&nums.length>=2){const tx=nums[nums.length-2],ty=nums[nums.length-1];tlm=mult([1,0,0,1,tx,ty],tlm);tm=tlm.slice()}
+  else if(op==='TD'&&nums.length>=2){const tx=nums[nums.length-2],ty=nums[nums.length-1];leading=-ty;tlm=mult([1,0,0,1,tx,ty],tlm);tm=tlm.slice()}
+  else if(op==='T*'){tlm=mult([1,0,0,1,0,-leading],tlm);tm=tlm.slice()}
+  else if(op==='Tj'||op==="'"||op==='"'){
+   const strs=ops.filter(o=>typeof o==='string');
+   if(op==="'"||op==='"'){tlm=mult([1,0,0,1,0,-leading],tlm);tm=tlm.slice()}
+   if(strs.length)emit(pdfDecodeText(strs[strs.length-1]));
+  }else if(op==='TJ'&&Array.isArray(ops[ops.length-1])){
+   let t='';ops[ops.length-1].forEach(o=>{if(typeof o==='string')t+=pdfDecodeText(o);else if(typeof o==='number'&&o<-160&&t&&!t.endsWith(' '))t+=' '});
+   emit(t);
+  }
+  ops=[];
+ };
+ while(i<n){
+  const c=str[i];
+  if(isWs(c)){i++;continue}
+  if(c==='%'){while(i<n&&str[i]!=='\n'&&str[i]!=='\r')i++;continue}
+  if(c==='('){
+   i++;let depth=1,s='';
+   while(i<n&&depth>0){const ch=str[i];
+    if(ch==='\\'){i++;const e=str[i];
+     if(e==='n')s+='\n';else if(e==='r')s+='\r';else if(e==='t')s+='\t';else if(e==='b')s+='\b';else if(e==='f')s+='\f';else if(e==='\r'){if(str[i+1]==='\n')i++}else if(e==='\n'){}else if(e>='0'&&e<='7'){let o=e;for(let k=0;k<2&&str[i+1]>='0'&&str[i+1]<='7';k++){i++;o+=str[i]}s+=String.fromCharCode(parseInt(o,8)&255)}else s+=e;i++;
+    }else if(ch==='('){depth++;s+=ch;i++}
+    else if(ch===')'){depth--;if(depth>0)s+=ch;i++}
+    else{s+=ch;i++}
+   }
+   if(arr)arr.push(s);else ops.push(s);
+   continue;
+  }
+  if(c==='<'&&str[i+1]==='<'){i+=2;continue}
+  if(c==='>'&&str[i+1]==='>'){i+=2;continue}
+  if(c==='<'){
+   i++;let hx='';while(i<n&&str[i]!=='>'){hx+=str[i];i++}i++;hx=hx.replace(/\s+/g,'');
+   if(hx.length%2)hx+='0';let s='';for(let k=0;k<hx.length;k+=2)s+=String.fromCharCode(parseInt(hx.slice(k,k+2),16)||0);
+   if(arr)arr.push(s);else ops.push(s);
+   continue;
+  }
+  if(c==='['){arr=[];i++;continue}
+  if(c===']'){if(arr)ops.push(arr);arr=null;i++;continue}
+  if(c==='/'){
+   i++;let nm='';while(i<n&&!isDelim(str.charCodeAt(i))){nm+=str[i];i++}
+   ops.push({name:nm});continue;
+  }
+  if(c==='{'||c==='}'){i++;continue}
+  let tok='';while(i<n&&!isDelim(str.charCodeAt(i))){tok+=str[i];i++}
+  if(!tok){i++;continue}
+  if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(tok)){const v=parseFloat(tok);if(arr)arr.push(v);else ops.push(v);continue}
+  applyOp(tok);
+ }
+ return items;
+}
+async function pdfTextItems(u8){
+ const streams=await pdfContentStreams(u8);const items=[];
+ streams.forEach(cs=>{pdfParseContent(cs).forEach(it=>items.push(it))});
+ return items;
+}
+function pdfTimetableSlots(items){
+ const dayNames=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'],shorts=['lun','mar','mer','jeu','ven','sam','dim'];
+ const dayFromText=t=>{const s=String(t||'').trim().toLowerCase().replace(/[.:]+$/,'');let d=dayNames.indexOf(s);if(d<0)d=shorts.indexOf(s);return d};
+ const heads=items.map(it=>({x:it.x,y:it.y,d:dayFromText(it.text)})).filter(it=>it.d>=0);
+ if(heads.length<2)return [];
+ const groups={};heads.forEach(h=>{const k=Math.round(h.y/5);(groups[k]=groups[k]||[]).push(h)});
+ const best=Object.values(groups).sort((a,b)=>b.length-a.length)[0];
+ if(!best||best.length<2)return [];
+ const headerY=Math.max(...best.map(h=>h.y));
+ const cols=[];best.slice().sort((a,b)=>a.x-b.x).forEach(h=>{if(!cols.some(c=>c.day===h.d))cols.push({day:h.d,x:h.x})});
+ if(cols.length<2)return [];
+ const firstX=Math.min(...cols.map(c=>c.x));
+ const gap=cols.length>1?Math.min(...cols.slice(1).map((c,i)=>c.x-cols[i].x)):120;
+ const leftEdge=firstX-gap/2;
+ const timeRe=/^(\d{1,2})\s*[:h]\s*(\d{2})?\s*[-–—à]\s*(\d{1,2})\s*[:h]\s*(\d{2})?$/;
+ const fmt=(h,m)=>icsPad(+h)+':'+icsPad(m?+m:0);
+ const mins=hm=>(+hm.slice(0,2))*60+(+hm.slice(3));
+ const times=[];items.forEach(it=>{const m=timeRe.exec(String(it.text||'').trim().toLowerCase());if(!m)return;if(it.x>firstX-30)return;times.push({y:it.y,start:fmt(m[1],m[2]),end:fmt(m[3],m[4])})});
+ times.sort((a,b)=>b.y-a.y);if(!times.length)return [];
+ const cells=new Map();
+ items.forEach(it=>{
+  const t=String(it.text||'').replace(/\s+/g,' ').trim();if(!t)return;
+  if(it.y>=headerY-2)return;if(it.x<leftEdge-4)return;
+  if(/page\s*:?\s*\d+\s*$/i.test(t))return;
+  let col=null,bestD=1e9;cols.forEach(c=>{const d=Math.abs(it.x-c.x);if(d<bestD){bestD=d;col=c}});
+  if(!col||bestD>140)return;
+  let row=null;for(let k=times.length-1;k>=0;k--){if(times[k].y>=it.y-8){row=times[k];break}}
+  if(!row)return;if(row.y-it.y>70)return;
+  if(t.toLowerCase()==='pause')return;
+  const key=col.day+'|'+row.start+'|'+row.end;
+  if(!cells.has(key))cells.set(key,{day:col.day,start:row.start,end:row.end,pause:(mins(row.end)-mins(row.start))<=20,items:[]});
+  cells.get(key).items.push({x:it.x,y:it.y,text:t});
+ });
+ const out=[];
+ cells.forEach(cell=>{
+  if(cell.pause)return;
+  const its=cell.items.slice().sort((a,b)=>b.y-a.y||a.x-b.x);
+  const lines=[];its.forEach(it=>{const last=lines[lines.length-1];if(last&&Math.abs(last.y-it.y)<=2)last.parts.push(it);else lines.push({y:it.y,parts:[it]})});
+  const texts=lines.map(l=>l.parts.sort((a,b)=>a.x-b.x).map(p=>p.text).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  if(!texts.length)return;
+  let start=cell.start,end=cell.end,title='',room='';
+  if(texts.length===1){
+   const m=timeRe.exec(texts[0].toLowerCase());
+   if(m){start=fmt(m[1],m[2]);end=fmt(m[3],m[4]);title='Cours'}
+   else title=texts[0];
+  }else{
+   let body=texts,type='';
+   const tm=/^(CM|TD|TP|EXAMEN|DS|TPE|PROJET|COURS|CI|SÉANCE|SEANCE|AMPHI|VISIO)\b\s*[-–:]?\s*(.*)$/i.exec(texts[0]);
+   if(tm){type=tm[1].toUpperCase();if(type==='COURS'||type==='AMPHI'||type==='VISIO')type='';body=texts.slice(1)}
+   if(body.length){
+    const lastTxt=body[body.length-1];
+    const looksRoom=/^(-+|—+|\/+|Salle\s.*|Amphi\w*.*|[A-Z]{1,3}\s?\d{1,3}[A-Z]?|[A-Z]\d{1,3}|Info\s?\d+|Labo\w*)$/i.test(lastTxt)&&body.length>=2;
+    if(looksRoom){room=lastTxt.replace(/^[-—/]+$/,'').slice(0,30);body=body.slice(0,-1)}
+    if(body.length>=2)body=body.slice(0,-1);
+    title=(type?type+' · ':'')+body.join(' ').trim();
+   }else title=(type?type+' · ':'')+texts[0];
+  }
+  title=title.replace(/\s+/g,' ').trim();
+  if(title.length>60)title=title.slice(0,57).replace(/\s+\S*$/,'')+'…';
+  if(title.length<2)return;
+  if(end<=start)end=ttAddMinutes(start,90);
+  if(out.some(s=>s.day===cell.day&&s.start===start&&s.title===title))return;
+  out.push({day:cell.day,start,end,title,room});
+ });
+ out.sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start));
+ return out;
+}
+async function pdfTimetableToText(u8){
+ const items=await pdfTextItems(u8);
+ const slots=pdfTimetableSlots(items);
+ const raw=items.map(i=>String(i.text||'').trim()).filter(Boolean).join(' | ').slice(0,400);
+ return {lines:slots.map(s=>[EDT_DAYS[s.day],s.start,s.end,s.title,s.room].join(' ; ')).join('\n'),count:slots.length,raw};
 }
 /* ---------- 16. COMPTES : CONNEXION, INSCRIPTION, DÉMO, RÉINITIALISATION ---------- */
 function authError(msg){const e=$('#authError');if(!e)return;e.textContent=msg||'';e.classList.toggle('show',!!msg)}
