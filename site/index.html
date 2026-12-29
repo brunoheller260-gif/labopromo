@@ -4608,6 +4608,16 @@ function importTimetableText(text){
  else toast('Rien de nouveau à importer'+(conflicts?' : '+conflicts+' créneau'+(conflicts>1?'x':'')+' déjà occupé'+(conflicts>1?'s':''):skip?' : déjà présents':'')+(bad?' · '+bad+' ligne'+(bad>1?'s':'')+' non comprise'+(bad>1?'s':'')+' (vérifie le format)':''),'info');
  renderAgenda();
 }
+const PDF_IMPORT_WHY={
+ notpdf:{text:'ce fichier n\'est pas un vrai PDF (ou il est endommagé). Vérifie que tu as bien téléchargé le fichier depuis l\'ENT, puis réessaie.',copy:false},
+ encrypted:{text:'ce PDF est protégé par mot de passe. Ouvre-le, retire la protection (ou imprime-le en PDF), puis réessaie.',copy:true},
+ noinflate:{text:'ce navigateur ne sait pas lire les PDF. Utilise un navigateur récent (Chrome, Edge, Firefox ou Safari) ou recopie les cours.',copy:true},
+ inflatefail:{text:'ce PDF utilise une compression que l\'application ne sait pas lire.',copy:true},
+ scanned:{text:'ce PDF ne contient que des images (scan) : il n\'y a aucun texte à lire. Seul le texte du PDF peut être importé.',copy:true},
+ notimetable:{text:'aucun emploi du temps n\'a été reconnu dans ce PDF : les jours de la semaine (Lundi, Mardi…) sont introuvables. Vérifie que c\'est le bon fichier et que la page est affichée à l\'endroit (pas de tableau de côté).',copy:true},
+ notimes:{text:'les jours de la semaine sont là, mais aucun horaire (par exemple 08:00 - 10:00) n\'a été trouvé.',copy:true},
+ readerror:{text:'la lecture de ce PDF a échoué (fichier endommagé ou format inhabituel).',copy:true}
+};
 function openAgendaImport(){
  const u=state.currentUser;if(!u)return;
  const html=`<div class="modal-head"><h2>Importer un emploi du temps</h2><p>Ajoute tes cours d'un coup dans l'agenda : PDF d'emploi du temps de l'ENT, fichier .ics, tableau CSV ou texte collé.</p></div><div class="modal-body"><form id="impForm" class="auth-form" novalidate><div class="form-error" id="impErr" role="alert"></div>
@@ -4619,13 +4629,18 @@ function openAgendaImport(){
   fileEl.addEventListener('change',async()=>{
    const f=fileEl.files&&fileEl.files[0];if(!f)return;
    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
-    if(f.size>6*1024*1024){toast('PDF trop lourd (6 Mo maximum).','err');fileEl.value='';return}
+    if(f.size>6*1024*1024){err.textContent='« '+f.name+' » : PDF refusé — ce fichier pèse '+(f.size/1048576).toFixed(1).replace('.',',')+' Mo, la limite est de 6 Mo. Télécharge un PDF plus léger ou recopie les cours dans le cadre ci-dessous.';err.classList.add('show');toast('PDF trop lourd (6 Mo maximum).','err');fileEl.value='';return}
     err.classList.remove('show');toast('Lecture du PDF…','info');
     try{
      const res=await pdfTimetableToText(new Uint8Array(await f.arrayBuffer()));
-     if(res.count){textEl.value=res.lines;toast('PDF lu : '+res.count+(res.count>1?' cours trouvés':' cours trouvé')+'. Vérifie la liste puis clique sur « Importer dans mon agenda ».')}
-     else{textEl.value='';err.textContent='Aucun emploi du temps reconnu dans ce PDF.'+(res.raw?' Texte lu : « '+res.raw.slice(0,180)+'… »':' Ce PDF contient peut-être une image (scan) sans texte lisible.')+' Tu peux recopier les cours dans le cadre ci-dessous.';err.classList.add('show')}
-    }catch(ex){err.textContent='Lecture du PDF impossible sur cet appareil. Ouvre le PDF, copie le texte des cours et colle-le dans le cadre ci-dessous.';err.classList.add('show')}
+     if(res.ok){textEl.value=res.lines;toast('PDF lu : '+res.count+(res.count>1?' cours trouvés':' cours trouvé')+'. Vérifie la liste puis clique sur « Importer dans mon agenda ».')}
+     else{
+      textEl.value='';const why=PDF_IMPORT_WHY[res.reason]||PDF_IMPORT_WHY.readerror;
+      let msg='PDF refusé — '+why.text+(why.copy?' Recopie les cours dans le cadre ci-dessous (une ligne par cours : Jour ; Début ; Fin ; Matière ; Salle).':'');
+      if(res.reason==='notimetable'&&res.raw)msg+=' Texte trouvé dans le PDF : « '+res.raw.slice(0,140)+(res.raw.length>140?'…':'')+' »';
+      err.textContent='« '+f.name+' » : '+msg;err.classList.add('show');
+     }
+    }catch(ex){textEl.value='';err.textContent='« '+f.name+' » : PDF refusé — '+PDF_IMPORT_WHY.readerror.text+' Recopie les cours dans le cadre ci-dessous.';err.classList.add('show')}
     fileEl.value='';return;
    }
    if(f.size>2*1024*1024){toast('Fichier trop lourd (2 Mo maximum).','err');fileEl.value='';return}
@@ -4831,10 +4846,11 @@ function pdfDecodeText(s){let out='';for(let i=0;i<s.length;i++){const c=s.charC
 function pdfLatin1(u8){let s='';const CH=0x8000;for(let i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));return s}
 function pdfBytesFromLatin(s){const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
 function pdfPrintableRatio(s){if(!s.length)return 0;let ok=0;const n=Math.min(s.length,4000);for(let i=0;i<n;i++){const c=s.charCodeAt(i);if(c===9||c===10||c===13||(c>=32&&c<127)||c>=160)ok++}return ok/n}
+let pdfInflateFails=0;
 async function pdfInflate(u8){
- if(typeof DecompressionStream==='undefined')throw new Error('Ce navigateur ne sait pas décompresser un PDF.');
+ if(typeof DecompressionStream==='undefined'){const e=new Error('no-inflate');e.code='noinflate';throw e}
  for(const fmt of ['deflate','deflate-raw']){try{const ds=new DecompressionStream(fmt);const buf=await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer();return new Uint8Array(buf)}catch(e){}}
- throw new Error('Décompression du PDF impossible.');
+ const err=new Error('inflate-failed');err.code='inflatefail';throw err;
 }
 async function pdfContentStreams(u8){
  const s=pdfLatin1(u8),out=[];let pos=0,guard=0;
@@ -4847,7 +4863,7 @@ async function pdfContentStreams(u8){
   const raw=s.slice(ds,end);pos=Math.max(end+9,si+7);
   if(/\/DCTDecode|\/JPXDecode|\/CCITTFaxDecode|\/JBIG2Decode|\/Image\b|\/Subtype\s*\/Image/.test(dict))continue;
   if(/\/FlateDecode/.test(dict)){
-   try{const dec=await pdfInflate(pdfBytesFromLatin(raw));const txt=pdfLatin1(dec);if(/\bBT\b/.test(txt)&&/\b(Tj|TJ)\b/.test(txt)&&pdfPrintableRatio(txt)>0.85)out.push(txt)}catch(e){}
+   try{const dec=await pdfInflate(pdfBytesFromLatin(raw));const txt=pdfLatin1(dec);if(/\bBT\b/.test(txt)&&/\b(Tj|TJ)\b/.test(txt)&&pdfPrintableRatio(txt)>0.85)out.push(txt)}catch(e){if(e&&e.code==='noinflate')throw e;pdfInflateFails++}
   }else if(/\bBT\b/.test(raw)&&/\b(Tj|TJ)\b/.test(raw)&&pdfPrintableRatio(raw)>0.85){out.push(raw)}
  }
  return out;
@@ -4923,21 +4939,23 @@ function pdfParseContent(str){
  return items;
 }
 async function pdfTextItems(u8){
+ pdfInflateFails=0;
  const streams=await pdfContentStreams(u8);const items=[];
  streams.forEach(cs=>{pdfParseContent(cs).forEach(it=>items.push(it))});
  return items;
 }
-function pdfTimetableSlots(items){
+function pdfTimetableAnalyze(items){
+ const hasText=items.some(it=>String(it.text||'').trim().length>=2);
  const dayNames=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'],shorts=['lun','mar','mer','jeu','ven','sam','dim'];
  const dayFromText=t=>{const s=String(t||'').trim().toLowerCase().replace(/[.:]+$/,'');let d=dayNames.indexOf(s);if(d<0)d=shorts.indexOf(s);return d};
  const heads=items.map(it=>({x:it.x,y:it.y,d:dayFromText(it.text)})).filter(it=>it.d>=0);
- if(heads.length<2)return [];
+ if(heads.length<2)return {slots:[],reason:hasText?'notimetable':'scanned'};
  const groups={};heads.forEach(h=>{const k=Math.round(h.y/5);(groups[k]=groups[k]||[]).push(h)});
  const best=Object.values(groups).sort((a,b)=>b.length-a.length)[0];
- if(!best||best.length<2)return [];
+ if(!best||best.length<2)return {slots:[],reason:'notimetable'};
  const headerY=Math.max(...best.map(h=>h.y));
  const cols=[];best.slice().sort((a,b)=>a.x-b.x).forEach(h=>{if(!cols.some(c=>c.day===h.d))cols.push({day:h.d,x:h.x})});
- if(cols.length<2)return [];
+ if(cols.length<2)return {slots:[],reason:'notimetable'};
  const firstX=Math.min(...cols.map(c=>c.x));
  const gap=cols.length>1?Math.min(...cols.slice(1).map((c,i)=>c.x-cols[i].x)):120;
  const leftEdge=firstX-gap/2;
@@ -4945,7 +4963,7 @@ function pdfTimetableSlots(items){
  const fmt=(h,m)=>icsPad(+h)+':'+icsPad(m?+m:0);
  const mins=hm=>(+hm.slice(0,2))*60+(+hm.slice(3));
  const times=[];items.forEach(it=>{const m=timeRe.exec(String(it.text||'').trim().toLowerCase());if(!m)return;if(it.x>firstX-30)return;times.push({y:it.y,start:fmt(m[1],m[2]),end:fmt(m[3],m[4])})});
- times.sort((a,b)=>b.y-a.y);if(!times.length)return [];
+ times.sort((a,b)=>b.y-a.y);if(!times.length)return {slots:[],reason:'notimes'};
  const cells=new Map();
  items.forEach(it=>{
   const t=String(it.text||'').replace(/\s+/g,' ').trim();if(!t)return;
@@ -4992,13 +5010,28 @@ function pdfTimetableSlots(items){
   out.push({day:cell.day,start,end,title,room});
  });
  out.sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start));
- return out;
+ return {slots:out,reason:out.length?'ok':'notimes'};
 }
 async function pdfTimetableToText(u8){
- const items=await pdfTextItems(u8);
- const slots=pdfTimetableSlots(items);
+ const empty=reason=>({ok:false,reason,count:0,lines:'',raw:''});
+ if(!u8||u8.length<8)return empty('notpdf');
+ const head=pdfLatin1(u8.subarray(0,8));
+ if(!/^%PDF-/.test(head))return empty('notpdf');
+ if(/\/Encrypt\b/.test(pdfLatin1(u8)))return empty('encrypted');
+ if(typeof DecompressionStream==='undefined')return empty('noinflate');
+ let items;
+ try{items=await pdfTextItems(u8)}catch(e){
+  const code=e&&e.code;
+  return empty(code==='noinflate'?'noinflate':code==='inflatefail'?'inflatefail':'readerror');
+ }
+ const an=pdfTimetableAnalyze(items);
  const raw=items.map(i=>String(i.text||'').trim()).filter(Boolean).join(' | ').slice(0,400);
- return {lines:slots.map(s=>[EDT_DAYS[s.day],s.start,s.end,s.title,s.room].join(' ; ')).join('\n'),count:slots.length,raw};
+ if(!an.slots.length){
+  let reason=an.reason;
+  if(reason==='scanned'&&pdfInflateFails>0)reason='inflatefail';
+  return {ok:false,reason,count:0,lines:'',raw};
+ }
+ return {ok:true,reason:'ok',count:an.slots.length,lines:an.slots.map(s=>[EDT_DAYS[s.day],s.start,s.end,s.title,s.room].join(' ; ')).join('\n'),raw};
 }
 /* ---------- 16. COMPTES : CONNEXION, INSCRIPTION, DÉMO, RÉINITIALISATION ---------- */
 function authError(msg){const e=$('#authError');if(!e)return;e.textContent=msg||'';e.classList.toggle('show',!!msg)}
